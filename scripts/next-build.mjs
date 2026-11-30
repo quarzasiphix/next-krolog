@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { generateAgentArtifacts } from './generate-agent-discovery.mjs'
 
 const root = process.cwd()
 
@@ -72,6 +73,7 @@ if ((result.status ?? 1) === 0) {
       injectStylesheet(join(sitemapDir, file))
     })
   }
+  await generateAgentArtifacts({ root, outDir, activeNodeModules })
 }
 
 process.exit(result.status ?? 1)
