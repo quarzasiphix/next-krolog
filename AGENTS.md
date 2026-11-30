@@ -138,3 +138,7 @@ Cloudflare Pages:
 3. No-upfront-cost messaging remains visible on homepage/service flow.
 4. `sitemap.xml` and `robots.txt` still reference canonical production domain.
 5. Redirect rules cover any renamed URLs.
+
+## AI discovery artifacts
+
+The post-export step in `scripts/next-build.mjs` calls `scripts/generate-agent-discovery.mjs`. It generates `index.md` and `index.json` companions for allowlisted, indexable canonical public pages from the sitemap registry and rendered main content; cemetery facts come directly from `lib/cemeteries.ts`. It also adds discovery links to exported HTML and generates `/agent-data/index.json`, `/agent-data/cemeteries.json`, OpenAPI, API catalogue and agent skill files. Keep them static-export compatible. Do not commit generated `out/` or connect private case/deceased/family records to the public generator. A separately authorized public obituary publication workflow is outside this scope. Run `npm run test:agent-discovery` and `npm run build` before deployment. No live search or content negotiation is provided by this static implementation.

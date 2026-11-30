@@ -8,7 +8,8 @@
     "preview": "npm run build && wrangler pages dev",
     "deploy": "npm run build && wrangler pages deploy",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:agent-discovery": "node --test scripts/generate-agent-discovery.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
