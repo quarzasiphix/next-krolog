@@ -195,6 +195,12 @@ export function generateSitemapEntries(baseUrl: string): SitemapEntry[] {
 
   entries.push(
     {
+      url: `${baseUrl}/system-dla-zakladu-pogrzebowego`,
+      lastModified: "2026-12-02T00:00:00Z",
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: `${baseUrl}/dla-zakladow-pogrzebowych`,
       lastModified: '2026-11-08T12:00:00Z',
       changeFrequency: 'monthly',

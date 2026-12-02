@@ -178,6 +178,7 @@ export default function TovernetPage() {
               </CardContent>
             </Card>
 
+            <Card className="mt-6 border border-primary/20 bg-black/30"><CardContent className="p-6 md:p-8"><h2 className="text-2xl font-playfair text-white">KsięgaI — oprogramowanie dla branży pogrzebowej</h2><p className="mt-3 text-gray-300">Tovernet rozwija także system do obsługi zleceń pogrzebowych, terminów, klepsydr i fakturowania w KSeF.</p><Link href="/system-dla-zakladu-pogrzebowego" className="mt-4 inline-flex items-center gap-2 text-primary">Poznaj moduł <ArrowRight className="h-4 w-4"/></Link></CardContent></Card>
             <div className="mt-10 rounded-md border border-primary/20 bg-primary/10 p-6 text-center md:p-8">
               <p className="text-lg font-medium text-white">
                 W sprawach pogrzebowych zadzwoń całodobowo: {BUSINESS_INFO.phone}

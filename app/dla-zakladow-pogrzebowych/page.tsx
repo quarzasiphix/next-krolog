@@ -103,6 +103,7 @@ export default function DlaZakladowPage() {
               {brief.map((item) => <li key={item}>{item}</li>)}
             </ol>
 
+            <div className="mb-10 rounded-lg border border-primary/25 bg-black/40 p-6"><p className="text-sm text-primary">Dla branży · technologia</p><h2 className="mt-2 text-2xl font-playfair text-white">System dla zakładów pogrzebowych</h2><p className="mt-3">Poznaj KsięgaI, oprogramowanie naszego partnera technologicznego Tovernet do obsługi zleceń, klepsydr i faktur KSeF.</p><Link href="/system-dla-zakladu-pogrzebowego" className="mt-4 inline-block text-primary underline">Poznaj moduł pogrzebowy</Link></div>
             <div className="rounded-lg border border-white/10 bg-black/40 p-6">
               <h2 className="text-2xl font-playfair font-medium text-white mb-3">Dane firmy</h2>
               <p>{BUSINESS_INFO.legalName}</p>

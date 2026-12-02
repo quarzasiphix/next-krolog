@@ -48,6 +48,10 @@ Each page gives the verified address, office (kancelaria) hours, office phone, g
 - [Cmentarz na Mani (św. Antoniego)](https://nekrolog-lodz.com/cmentarze-lodz/mania): parish cemetery, ul. Solec 11, Polesie (founded 1914, ~10.9 ha); parish office tel. +48 42 633 84 23.
 - [Cmentarz na Kurczakach (św. Wojciecha)](https://nekrolog-lodz.com/cmentarze-lodz/kurczaki): parish cemetery, ul. Kurczaki 81, Górna (~12.2 ha); parish office tel. +48 42 646 80 94.
 
+## Technology for funeral homes
+
+- [KsięgaI — system dla zakładu pogrzebowego](https://nekrolog-lodz.com/system-dla-zakladu-pogrzebowego): B2B software overview, funeral case management, A4/A3 death notices, invoices and KSeF. Product developed and supplied by Tovernet, the funeral home's technology partner, not by the funeral home itself. [Official product page](https://www.ksiegai.pl/dla-zakladu-pogrzebowego/).
+
 ## Primary pages
 
 - [Pogrzeb w Łodzi – organizacja, koszty, bez zaliczki](https://nekrolog-lodz.com/pogrzeb-lodz): step-by-step funeral organization in Łódź, 2026 cost guide, traditional vs cremation, ZUS benefit.
