@@ -45,7 +45,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: '*', allow: ['/'], disallow },
       ...aiCrawlers.map((userAgent) => ({ userAgent, allow: ['/'], disallow })),
     ],
-    sitemap: [`${SITE_URL}/sitemap.xml`],
+    sitemap: [`${SITE_URL}/sitemap-index.xml`],
     host: 'nekrolog-lodz.com',
   }
 }
