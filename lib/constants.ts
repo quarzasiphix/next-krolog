@@ -1,7 +1,9 @@
 export const SITE_URL = 'https://nekrolog-lodz.com'
 
 export const BUSINESS_INFO = {
-  name: 'Jolanta Usługi Pogrzebowe',
+  name: 'Nekrolog Łódź',
+  // Name as shown on the Google Business Profile (seen in Search Console place queries, 2026-12-10).
+  googleBusinessName: 'Zakład pogrzebowy "Nekrolog" Jolanta Kostowska',
   legalName: 'Nekrolog Łódź - Usługi Pogrzebowe Jolanta Kostowska',
   nip: '7271089145',
   phone: '+48 602 274 661',

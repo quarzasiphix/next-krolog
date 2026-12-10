@@ -9,7 +9,7 @@ const HeroContent = () => {
         </div>
 
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-playfair mb-4 leading-tight">
-          Zakład Pogrzebowy Łódź{' '}
+          Nekrolog Łódź – zakład pogrzebowy w Łodzi{' '}
           <span className="mt-2 block text-primary">pogrzeby bez zaliczki, całodobowa pomoc 24/7</span>
         </h1>
 

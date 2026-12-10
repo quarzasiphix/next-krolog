@@ -211,7 +211,7 @@ export function buildFuneralHomeJsonLd({
     '@type': ['FuneralHome', 'LocalBusiness'],
     '@id': `${SITE_URL}/#funeral-home`,
     name: BUSINESS_INFO.name,
-    alternateName: ['Nekrolog Łódź', 'Zakład Pogrzebowy Nekrolog Łódź'],
+    alternateName: [BUSINESS_INFO.name, BUSINESS_INFO.googleBusinessName, 'Zakład Pogrzebowy Nekrolog Łódź', 'Nekrolog Jolanta Kostowska'],
     legalName: BUSINESS_INFO.legalName,
     taxID: BUSINESS_INFO.nip,
     url,

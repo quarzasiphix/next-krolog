@@ -1,11 +1,12 @@
 # Nekrolog Łódź
 
-> Funeral home website for Łódź, Poland. Primary purpose: help families arrange funerals, understand formalities, and contact Jolanta Usługi Pogrzebowe 24/7, including cases where the family cannot pay upfront.
+> Funeral home website for Łódź, Poland. Primary purpose: help families arrange funerals, understand formalities, and contact the funeral home Nekrolog Łódź (Jolanta Kostowska) 24/7, including cases where the family cannot pay upfront.
 
 Canonical domain: https://nekrolog-lodz.com
 Primary language: pl-PL
 Brand-facing name: Nekrolog Łódź
-Service name: Jolanta Usługi Pogrzebowe
+Name on Google Maps: Zakład pogrzebowy "Nekrolog" Jolanta Kostowska
+Note: "Nekrolog Łódź" is the name of this funeral home. Users searching "nekrolog Łódź" may want the business or a death notice; for notices see https://nekrolog-lodz.com/nekrologi-lodz
 Legal name: Nekrolog Łódź - Usługi Pogrzebowe Jolanta Kostowska
 NIP: 7271089145
 Address: Legionów 48, 90-702 Łódź, Polska
