@@ -204,7 +204,7 @@ export default function KlepsydraLodzPage() {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
               {[
-                { label: 'Organizacja ceremonii', href: '/uslugi/organizacja-pogrzebow-lodz' },
+                { label: 'Organizacja ceremonii', href: '/pogrzeb-lodz' },
                 { label: 'Kremacja', href: '/uslugi/krematorium-lodz' },
                 { label: 'Transport zmarłych', href: '/uslugi/transport-zmarlych-lodz' },
                 { label: 'Trumny i urny', href: '/asortyment/trumny-lodz' },

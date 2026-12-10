@@ -12,10 +12,10 @@ const KLEPSYDRA_APP = 'https://klepsydra.nekrolog-lodz.com'
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'Pogrzeb Łódź 2026 – Organizacja Pogrzebów, Koszty, Bez Zaliczki | Nekrolog Łódź',
+    absolute: 'Pogrzeb w Łodzi – organizacja krok po kroku i koszty 2026 | Nekrolog',
   },
   description:
-    'Pogrzeby w Łodzi: jak zorganizować pogrzeb krok po kroku, ile kosztuje pogrzeb w 2026 r., pogrzeb tradycyjny czy kremacja, zasiłek 7000 zł. Organizujemy pogrzeby bez zaliczki 24/7. Tel: +48 602 274 661.',
+    'Jak zorganizować pogrzeb w Łodzi: pierwsze kroki po zgonie, formalności, koszty pogrzebu tradycyjnego i kremacji, zasiłek ZUS 7000 zł. Pomoc 24/7: 602 274 661.',
   keywords: [
     'pogrzeb łódź',
     'pogrzeby łódź',
@@ -134,7 +134,7 @@ const cemeteryLinks: [string, string][] = [
 ]
 
 const relatedLinks: [string, string][] = [
-  ['Organizacja pogrzebów Łódź', '/uslugi/organizacja-pogrzebow-lodz'],
+  ['Usługi pogrzebowe Łódź', '/uslugi-pogrzebowe-lodz'],
   ['Pogrzeb bez zaliczki', '/pogrzeb-bez-zaliczki'],
   ['Krematorium i kremacja Łódź', '/uslugi/krematorium-lodz'],
   ['Ceremonie pogrzebowe Łódź', '/uslugi/ceremonie-pogrzebowe-lodz'],
@@ -172,7 +172,7 @@ export default function PogrzebLodzPage() {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-playfair font-medium mb-6 text-white leading-tight">
-              Pogrzeb w Łodzi – organizacja, koszty i pomoc bez zaliczki
+              Pogrzeb w Łodzi – jak go zorganizować i ile kosztuje
             </h1>
             <div className="w-24 h-1 bg-primary mx-auto mb-8" />
             <p className="text-lg md:text-xl text-gray-200 mb-8 leading-relaxed">

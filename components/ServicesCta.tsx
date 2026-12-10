@@ -124,7 +124,7 @@ const ServicesCta = () => {
             title="Organizacja Pogrzebów"
             description="Kompleksowa organizacja ceremonii pogrzebowej, przejęcie wszystkich formalności oraz profesjonalna obsługa w trudnych chwilach."
             icon={<FileText className="w-8 h-8" />}
-            link="/uslugi/organizacja-pogrzebow-lodz"
+            link="/pogrzeb-lodz"
             delay={100}
           />
 

@@ -4,9 +4,9 @@ import { BUSINESS_INFO, SITE_URL } from '@/lib/constants'
 import { buildLocalMetadata, buildMetaDescription, buildWebPageJsonLd, stringifyJsonLd } from '@/lib/local-seo'
 
 export const metadata: Metadata = buildLocalMetadata({
-  title: 'Nekrolog Łódź – Zakład Pogrzebowy Łódź | Bez Zaliczki 24/7',
+  title: 'Zakład pogrzebowy Łódź 24/7 – Nekrolog, ul. Legionów 48',
   path: '/',
-  description: 'Całodobowy zakład pogrzebowy w Łodzi – ul. Legionów 48. Organizacja pogrzebów, kremacja, transport 24/7, pogrzeb bez zaliczki. Tel: +48 602 274 661.',
+  description: 'Rodzinny zakład pogrzebowy w Łodzi. Przyjeżdżamy o każdej porze, załatwiamy USC, cmentarz i zasiłek ZUS. Pogrzeb bez zaliczki. Tel. 602 274 661.',
   keywords: [
     'zakład pogrzebowy łódź',
     'zaklad pogrzebowy lodz',

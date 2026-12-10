@@ -3,14 +3,10 @@ import { SITE_URL } from '@/lib/constants'
 
 export const dynamic = 'force-static'
 
+// Never disallow /_next/: Google needs the CSS/JS bundles to render and evaluate pages.
 const disallow = [
   '/api/',
-  '/_next/',
-  '/test-posthog',
   '/tovernet',
-  '/_error',
-  '/404',
-  '/_not-found',
   '/wp-login.php',
   '/wp-admin/',
   '/wp-json/',

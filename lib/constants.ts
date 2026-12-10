@@ -11,8 +11,6 @@ export const BUSINESS_INFO = {
   googleBusinessUrl: 'https://g.co/kgs/MhdWuLg',
   facebookUrl: 'https://www.facebook.com/people/Zak%C5%82ad-pogrzebowyNekrolog-Jolanta-Kostowska/100092232063111/',
   priceRange: '$$',
-  reviewCount: 94,
-  ratingValue: 5,
   imagePath: '/lovable-uploads/cross.png',
   foundedYear: 1995,
   yearsOfExperience: 30,
@@ -115,7 +113,7 @@ export const FAQ_ENTRIES = [
   {
     question: 'Czy muszę posiadać środki finansowe na organizację pogrzebu?',
     answer:
-      'Nie. W wielu przypadkach organizujemy ceremonię bez konieczności ponoszenia kosztów z góry. Pomagamy w rozliczeniu zasiłku pogrzebowego z ZUS lub KRUS, a wszelkie formalności finansowe bierzemy na siebie, aby rodzina nie musiała martwić się sprawami finansowymi w tym trudnym czasie.',
+      'Nie na start. Organizujemy pogrzeb bez zaliczki, a koszt rozliczamy z zasiłku pogrzebowego ZUS lub KRUS (7000 zł przy zgonie od 1 stycznia 2026 r.) – we wniosku Z-12 można upoważnić zakład pogrzebowy do odbioru zasiłku. Jeśli koszt pogrzebu jest wyższy od zasiłku albo zasiłek nie przysługuje, różnicę omawiamy z rodziną przed podpisaniem umowy.',
   },
   {
     question: 'Jakie dokumenty są potrzebne do organizacji pogrzebu?',
@@ -140,7 +138,7 @@ export const FAQ_ENTRIES = [
   {
     question: 'Czy można zorganizować pogrzeb bez zaliczki?',
     answer:
-      'Tak, oferujemy możliwość rozliczenia kosztów bez zaliczki, z rozliczeniem bezpośrednio z zasiłkiem pogrzebowym ZUS/KRUS.',
+      'Tak. Nie pobieramy zaliczki – koszt rozliczamy bezpośrednio z zasiłku pogrzebowego ZUS/KRUS. Bez zaliczki nie oznacza jednak, że pogrzeb jest darmowy: kwotę ponad zasiłek ustalamy z rodziną z góry.',
   },
   {
     question: 'Jak wygląda wycena usług pogrzebowych?',

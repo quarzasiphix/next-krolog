@@ -32,7 +32,7 @@ const ServicesTable = () => {
   }, [])
 
   const tableData = [
-    { service: 'Organizacja Pogrzebu', description: 'Kompleksowa organizacja ceremonii pogrzebowej z dopełnieniem formalności', link: '/uslugi/organizacja-pogrzebow-lodz' },
+    { service: 'Organizacja Pogrzebu', description: 'Kompleksowa organizacja ceremonii pogrzebowej z dopełnieniem formalności', link: '/pogrzeb-lodz' },
     { service: 'Kremacja', description: 'Przeprowadzenie kremacji w nowoczesnym krematorium', link: '/uslugi/krematorium-lodz' },
     { service: 'Ekshumacja', description: 'Procedura ekshumacji zgodna z obowiązującymi normami', link: '/uslugi/ekshumacja-lodz' },
     { service: 'Transport Zmarłych', description: 'Bezpieczny przewóz ciał, trumien i urn na terenie Polski i Europy', link: '/uslugi/transport-zmarlych-lodz' },

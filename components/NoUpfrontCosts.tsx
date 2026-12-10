@@ -8,7 +8,7 @@ const NoUpfrontCosts = () => {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-playfair font-medium text-white mb-4">
-              Pogrzeb bez żadnych kosztów z góry
+              Pogrzeb bez kosztów z góry
             </h2>
             <p className="text-xl text-gray-300 leading-relaxed">
               Jako zakład pogrzebowy oferujemy pogrzeb bez zaliczki i organizację pogrzebu w Łodzi bez wpłaty z góry
@@ -25,7 +25,7 @@ const NoUpfrontCosts = () => {
                   Bez Zaliczki
                 </h3>
                 <p className="text-gray-300 leading-relaxed">
-                  Nie wymagamy żadnych wpłat z góry. Organizujemy pogrzeb bez żadnych kosztów początkowych.
+                  Nie pobieramy zaliczki. Koszt rozliczamy z zasiłku pogrzebowego, a ewentualną dopłatę ponad zasiłek ustalamy z góry.
                 </p>
               </CardContent>
             </Card>

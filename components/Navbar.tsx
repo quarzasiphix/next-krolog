@@ -18,7 +18,7 @@ import Link from 'next/link'
 const servicesItems = [
   { name: 'Usługi Pogrzebowe Łódź', path: '/uslugi-pogrzebowe-lodz' },
   { name: 'Klepsydra online', path: '/klepsydra' },
-  { name: 'Organizacja pogrzebów Łódź', path: '/uslugi/organizacja-pogrzebow-lodz' },
+  { name: 'Pogrzeb Łódź – organizacja i koszty', path: '/pogrzeb-lodz' },
   { name: 'Transport zmarłych Łódź', path: '/uslugi/transport-zmarlych-lodz' },
   { name: 'Krematorium Łódź', path: '/uslugi/krematorium-lodz' },
   { name: 'Ekshumacja zwłok Łódź', path: '/uslugi/ekshumacja-lodz' },
@@ -54,7 +54,6 @@ const poradnikItems = [
 ]
 
 const aboutItems = [
-  { name: 'Nekrolog Łódź', path: '/nekrolog-lodz' },
   { name: 'Klepsydra online', path: '/klepsydra' },
   { name: 'O nas', path: '/o-nas' },
   { name: 'Obszar działania', path: '/obszar-dzialania' },

@@ -45,12 +45,11 @@ const faqData: FAQItem[] = [
 ]
 
 export const metadata: Metadata = buildLocalMetadata({
-  title: 'Kremacja Łódź – Pogrzeb Kremacyjny bez Zaliczki 24/7',
+  title: 'Kremacja Łódź – pogrzeb kremacyjny: przebieg i koszt',
   path: '/uslugi/krematorium-lodz',
   description: buildMetaDescription([
-    'Kremacja w Łodzi – organizacja pogrzebu kremacyjnego bez zaliczki',
-    'wybór urny, dokumenty, transport do krematorium, ceremonia 24/7',
-    'rodzinna firma pogrzebowa z 30-letnim doświadczeniem',
+    'Pogrzeb z kremacją w Łodzi: dokumenty, transport do krematorium, urna, ceremonia przed lub po kremacji',
+    'Rozliczenie z zasiłku pogrzebowego bez zaliczki. Telefon 24/7: 602 274 661',
   ]),
   keywords: ['kremacja łódź', 'krematorium łódź', 'pogrzeb kremacyjny łódź', 'usługi kremacyjne łódź', 'spopielenie zwłok łódź', 'pochówek urnowy łódź', 'organizacja kremacji łódź', 'cena kremacji łódź'],
 })
@@ -58,7 +57,7 @@ export const metadata: Metadata = buildLocalMetadata({
 export default function KrematoriumPage() {
   return (
     <ServiceLayout
-      title="Kremacja w Łodzi – pogrzeb kremacyjny bez zaliczki"
+      title="Kremacja w Łodzi – jak przebiega i ile kosztuje"
       description="Organizujemy kremację i pochówek urny w Łodzi: dokumenty, transport do krematorium, urna, ceremonia – całodobowo"
       backgroundImage={IMAGES.services.cremation}
       faqItems={faqData}

@@ -12,8 +12,8 @@ export function groupFor(path: string): Group {
   if (under(p, '/cmentarze-lodz')) return 'cmentarze';
   if (under(p, '/asortyment')) return 'asortyment';
   if (p === '/repatriation-to-poland' || p.startsWith('/uslugi/sprowadzenie-zwlok-')) return 'transport-miedzynarodowy';
-  if (['/nekrolog-lodz','/nekrologi-lodz','/klepsydra','/klepsydra-lodz','/pogrzeb-lodz'].includes(p) || under(p, '/nekrologi-lodz')) return 'nekrologi';
-  if (under(p, '/uslugi') || ['/uslugi-pogrzebowe-lodz','/pogrzeb-bez-zaliczki','/dla-zakladow-pogrzebowych','/system-dla-zakladu-pogrzebowego'].includes(p)) return 'uslugi';
+  if (['/nekrologi-lodz','/klepsydra','/klepsydra-lodz'].includes(p) || under(p, '/nekrologi-lodz')) return 'nekrologi';
+  if (under(p, '/uslugi') || ['/uslugi-pogrzebowe-lodz','/pogrzeb-lodz','/pogrzeb-bez-zaliczki','/dla-zakladow-pogrzebowych','/system-dla-zakladu-pogrzebowego'].includes(p)) return 'uslugi';
   return 'strony';
 }
 

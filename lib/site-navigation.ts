@@ -31,6 +31,10 @@ export type ResolvedRelatedGroup = {
 
 const LOCALE_SEGMENTS = new Set(['pl', 'en', 'de', 'fr', 'nl', 'it'])
 
+const BREADCRUMB_PARENT_OVERRIDES: Record<string, string> = {
+  '/uslugi': '/uslugi-pogrzebowe-lodz',
+}
+
 const routeEntries: RouteEntry[] = [
   {
     href: '/',
@@ -44,7 +48,7 @@ const routeEntries: RouteEntry[] = [
         description: 'Najmocniejsze strony oferty zakładu pogrzebowego w Łodzi.',
         hrefs: [
           '/uslugi-pogrzebowe-lodz',
-          '/uslugi/organizacja-pogrzebow-lodz',
+          '/pogrzeb-lodz',
           '/uslugi/krematorium-lodz',
           '/pogrzeb-bez-zaliczki',
         ],
@@ -79,39 +83,6 @@ const routeEntries: RouteEntry[] = [
     ],
   },
   {
-    href: '/zaklad-pogrzebowy-lodz',
-    label: 'Zakład Pogrzebowy Łódź',
-    description: 'Główna strona lokalna zakładu pogrzebowego dla Łodzi i okolic.',
-    section: 'home',
-  },
-  {
-    href: '/nekrolog-lodz',
-    label: 'Nekrolog Łódź',
-    description: 'Lokalna strona marki Nekrolog Łódź i najważniejszych usług pogrzebowych.',
-    section: 'home',
-  },
-  {
-    href: '/uslugi',
-    label: 'Usługi',
-    description: 'Przegląd usług pogrzebowych, kremacyjnych i transportowych w Łodzi.',
-    section: 'service',
-    relatedGroups: [
-      {
-        title: 'Najważniejsze usługi pogrzebowe',
-        hrefs: [
-          '/uslugi/organizacja-pogrzebow-lodz',
-          '/uslugi/krematorium-lodz',
-          '/uslugi/transport-zmarlych-lodz',
-          '/uslugi/sprowadzenie-zwlok-z-zagranicy',
-        ],
-      },
-      {
-        title: 'Pomoc dla rodziny',
-        hrefs: ['/pogrzeb-bez-zaliczki', '/poradnik/co-zrobic-po-smierci', '/kontakt'],
-      },
-    ],
-  },
-  {
     href: '/uslugi-pogrzebowe-lodz',
     label: 'Usługi Pogrzebowe Łódź',
     description: 'Lokalna oferta usług pogrzebowych w Łodzi wraz z formalnościami i pomocą 24/7.',
@@ -120,7 +91,7 @@ const routeEntries: RouteEntry[] = [
       {
         title: 'Usługi powiązane',
         hrefs: [
-          '/uslugi/organizacja-pogrzebow-lodz',
+          '/pogrzeb-lodz',
           '/uslugi/krematorium-lodz',
           '/uslugi/oprawa-muzyczna-lodz',
           '/uslugi/ekshumacja-lodz',
@@ -140,7 +111,7 @@ const routeEntries: RouteEntry[] = [
     relatedGroups: [
       {
         title: 'Powiązane strony usługowe',
-        hrefs: ['/uslugi-pogrzebowe-lodz', '/uslugi/organizacja-pogrzebow-lodz', '/kontakt'],
+        hrefs: ['/uslugi-pogrzebowe-lodz', '/pogrzeb-lodz', '/kontakt'],
       },
       {
         title: 'Poradnik i formalności',
@@ -165,7 +136,7 @@ const routeEntries: RouteEntry[] = [
       },
       {
         title: 'Usługi, które rozwiązują te sprawy',
-        hrefs: ['/uslugi/organizacja-pogrzebow-lodz', '/uslugi/transport-zmarlych-lodz', '/kontakt'],
+        hrefs: ['/pogrzeb-lodz', '/uslugi/transport-zmarlych-lodz', '/kontakt'],
       },
     ],
   },
@@ -212,6 +183,12 @@ const routeEntries: RouteEntry[] = [
     section: 'company',
   },
   {
+    href: '/obszar-dzialania',
+    label: 'Obszar działania',
+    description: 'Pogrzeby i przewóz zmarłych w Łodzi oraz w Zgierzu, Pabianicach, Aleksandrowie i Konstantynowie Łódzkim.',
+    section: 'city',
+  },
+  {
     href: '/asortyment',
     label: 'Asortyment',
     description: 'Asortyment pogrzebowy: trumny, urny, wiązanki i odzież żałobna.',
@@ -248,22 +225,6 @@ const routeEntries: RouteEntry[] = [
     section: 'assortment',
   },
   {
-    href: '/uslugi/organizacja-pogrzebow-lodz',
-    label: 'Organizacja pogrzebów',
-    description: 'Kompleksowa organizacja pogrzebu w Łodzi wraz z formalnościami i koordynacją ceremonii.',
-    section: 'service',
-    relatedGroups: [
-      {
-        title: 'Powiązane usługi',
-        hrefs: ['/uslugi/krematorium-lodz', '/uslugi/oprawa-muzyczna-lodz', '/uslugi/transport-zmarlych-lodz'],
-      },
-      {
-        title: 'Formalności i kontakt',
-        hrefs: ['/pogrzeb-bez-zaliczki', '/poradnik/co-zrobic-po-smierci', '/kontakt'],
-      },
-    ],
-  },
-  {
     href: '/uslugi/krematorium-lodz',
     label: 'Kremacja',
     description: 'Usługa kremacji w Łodzi wraz z organizacją ceremonii i doborem urn.',
@@ -271,7 +232,7 @@ const routeEntries: RouteEntry[] = [
     relatedGroups: [
       {
         title: 'Powiązane usługi',
-        hrefs: ['/uslugi/organizacja-pogrzebow-lodz', '/asortyment/urny-lodz', '/uslugi/oprawa-muzyczna-lodz'],
+        hrefs: ['/pogrzeb-lodz', '/asortyment/urny-lodz', '/uslugi/oprawa-muzyczna-lodz'],
       },
       {
         title: 'Przydatne poradniki',
@@ -287,7 +248,7 @@ const routeEntries: RouteEntry[] = [
     relatedGroups: [
       {
         title: 'Powiązane usługi',
-        hrefs: ['/uslugi/organizacja-pogrzebow-lodz', '/asortyment/wiazanki-lodz', '/asortyment/wience-lodz'],
+        hrefs: ['/pogrzeb-lodz', '/asortyment/wiazanki-lodz', '/asortyment/wience-lodz'],
       },
       {
         title: 'Pomoc dla rodziny',
@@ -321,7 +282,7 @@ const routeEntries: RouteEntry[] = [
         title: 'Usługi powiązane',
         hrefs: [
           '/uslugi/sprowadzenie-zwlok-z-zagranicy',
-          '/uslugi/organizacja-pogrzebow-lodz',
+          '/pogrzeb-lodz',
           '/uslugi-pogrzebowe-lodz',
         ],
       },
@@ -343,7 +304,7 @@ const routeEntries: RouteEntry[] = [
     relatedGroups: [
       {
         title: 'Usługi powiązane',
-        hrefs: ['/uslugi/transport-zmarlych-lodz', '/uslugi/organizacja-pogrzebow-lodz', '/kontakt'],
+        hrefs: ['/uslugi/transport-zmarlych-lodz', '/pogrzeb-lodz', '/kontakt'],
       },
       {
         title: 'Poradniki i finansowanie',
@@ -364,7 +325,7 @@ const routeEntries: RouteEntry[] = [
       {
         title: 'Usługi powiązane',
         hrefs: [
-          '/uslugi/organizacja-pogrzebow-lodz',
+          '/pogrzeb-lodz',
           '/uslugi/oprawa-muzyczna-lodz',
           '/asortyment/wience-lodz',
         ],
@@ -383,7 +344,7 @@ const routeEntries: RouteEntry[] = [
     relatedGroups: [
       {
         title: 'Powiązane strony',
-        hrefs: ['/uslugi/organizacja-pogrzebow-lodz', '/pogrzeb-bez-zaliczki', '/uslugi/krematorium-lodz'],
+        hrefs: ['/pogrzeb-lodz', '/pogrzeb-bez-zaliczki', '/uslugi/krematorium-lodz'],
       },
       {
         title: 'Pomoc dla rodziny',
@@ -458,8 +419,10 @@ export function getBreadcrumbItems(path: string, currentLabel?: string) {
   const items: Array<{ name: string; url?: string }> = [{ name: 'Strona główna', url: '/' }]
 
   segments.forEach((segment, index) => {
-    const href = `/${segments.slice(0, index + 1).join('/')}`
+    const pathHref = `/${segments.slice(0, index + 1).join('/')}`
     const last = index === segments.length - 1
+    // Parent paths that have no page of their own redirect to a hub (see public/_redirects).
+    const href = BREADCRUMB_PARENT_OVERRIDES[pathHref] || pathHref
     const label = last && currentLabel ? currentLabel : getRouteLabel(href)
 
     items.push(last ? { name: label } : { name: label, url: href })
@@ -483,7 +446,7 @@ function buildFallbackRelatedGroups(currentPath: string, section: NavigationSect
     home: [
       {
         title: 'Najważniejsze usługi',
-        hrefs: ['/uslugi-pogrzebowe-lodz', '/uslugi/organizacja-pogrzebow-lodz', '/kontakt'],
+        hrefs: ['/uslugi-pogrzebowe-lodz', '/pogrzeb-lodz', '/kontakt'],
       },
     ],
     service: [
@@ -495,7 +458,7 @@ function buildFallbackRelatedGroups(currentPath: string, section: NavigationSect
     guide: [
       {
         title: 'Powiązane strony',
-        hrefs: ['/poradnik/co-zrobic-po-smierci', '/uslugi/organizacja-pogrzebow-lodz', '/kontakt'],
+        hrefs: ['/poradnik/co-zrobic-po-smierci', '/pogrzeb-lodz', '/kontakt'],
       },
     ],
     faq: [
@@ -513,19 +476,19 @@ function buildFallbackRelatedGroups(currentPath: string, section: NavigationSect
     city: [
       {
         title: 'Powiązane strony',
-        hrefs: ['/zaklad-pogrzebowy-lodz', '/uslugi-pogrzebowe-lodz', '/kontakt'],
+        hrefs: ['/pogrzeb-lodz', '/uslugi-pogrzebowe-lodz', '/kontakt'],
       },
     ],
     assortment: [
       {
         title: 'Powiązane strony',
-        hrefs: ['/uslugi/krematorium-lodz', '/uslugi/organizacja-pogrzebow-lodz', '/kontakt'],
+        hrefs: ['/uslugi/krematorium-lodz', '/pogrzeb-lodz', '/kontakt'],
       },
     ],
     company: [
       {
         title: 'Powiązane strony',
-        hrefs: ['/zaklad-pogrzebowy-lodz', '/kontakt', '/poradnik'],
+        hrefs: ['/pogrzeb-lodz', '/kontakt', '/poradnik'],
       },
     ],
     legal: [

@@ -95,13 +95,13 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/zaklad-pogrzebowy-lodz" className="inline-block text-gray-300 hover:text-primary transition-colors">
-                  Zakład Pogrzebowy
+                <Link href="/pogrzeb-lodz" className="inline-block text-gray-300 hover:text-primary transition-colors">
+                  Pogrzeb – organizacja i koszty
                 </Link>
               </li>
               <li>
-                <Link href="/nekrolog-lodz" className="inline-block text-gray-300 hover:text-primary transition-colors">
-                  Nekrolog Łódź
+                <Link href="/obszar-dzialania" className="inline-block text-gray-300 hover:text-primary transition-colors">
+                  Obszar działania
                 </Link>
               </li>
               <li>

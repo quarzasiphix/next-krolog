@@ -7,10 +7,10 @@ import { BreadcrumbController } from '@/components/breadcrumb-context'
 import BreadcrumbSchema from '@/components/structured-data/BreadcrumbSchema'
 
 export const metadata: Metadata = {
-  title: { absolute: 'O nas – rodzinny zakład pogrzebowy w Łodzi od 1995 r. | Nekrolog Łódź' },
+  title: { absolute: 'Nekrolog Łódź – Jolanta Kostowska, rodzinny zakład pogrzebowy | O nas' },
   description:
     'Nekrolog Łódź – Usługi Pogrzebowe Jolanta Kostowska: rodzinny zakład pogrzebowy przy ul. Legionów 48 w Łodzi, działający od 1995 r. Pomoc 24/7, pogrzeb bez zaliczki.',
-  keywords: ['o nas', 'zakład pogrzebowy nekrolog', 'jolanta kostowska', 'rodzinny zakład pogrzebowy łódź'],
+  keywords: ['nekrolog łódź', 'zakład pogrzebowy nekrolog', 'jolanta kostowska', 'rodzinny zakład pogrzebowy łódź'],
   alternates: { canonical: `${SITE_URL}/o-nas` },
   openGraph: {
     title: 'O nas – rodzinny zakład pogrzebowy w Łodzi od 1995 r.',
@@ -49,7 +49,7 @@ export default function ONasPage() {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-5xl font-playfair font-medium mb-6 text-white text-center">
-              O nas – rodzinny zakład pogrzebowy w Łodzi
+              Nekrolog Łódź – rodzinny zakład pogrzebowy Jolanty Kostowskiej
             </h1>
             <p className="text-lg md:text-xl text-gray-200 leading-relaxed text-center mb-12">
               Nekrolog Łódź – Usługi Pogrzebowe Jolanta Kostowska to rodzinny zakład pogrzebowy z biurem przy
@@ -57,6 +57,16 @@ export default function ONasPage() {
               tradycyjne i kremacyjne, przewóz zmarłych w Polsce i z zagranicy oraz formalności – całodobowo
               i bez zaliczki.
             </p>
+
+            <div className="rounded-lg border border-white/10 bg-black/40 p-5 mb-12">
+              <h2 className="text-xl font-playfair text-white mb-2">Nekrolog Łódź to nazwa zakładu pogrzebowego</h2>
+              <p className="text-gray-300 leading-relaxed">
+                Jeśli szukasz „Nekrolog Łódź” lub „nekrolog lodz”, trafiłeś do zakładu pogrzebowego prowadzonego przez
+                Jolantę Kostowską przy ul. Legionów 48 – nie do portalu z ogłoszeniami. Nekrologi pogrzebów, które
+                organizujemy, oraz informacje o tym, gdzie szukać innych nekrologów w Łodzi, znajdziesz na stronie{' '}
+                <Link href="/nekrologi-lodz" className="text-primary underline">Nekrologi Łódź</Link>.
+              </p>
+            </div>
 
             <h2 className="text-3xl font-playfair font-medium text-white mb-6">Najważniejsze informacje</h2>
             <dl className="grid gap-4 sm:grid-cols-2 mb-14">
@@ -72,8 +82,9 @@ export default function ONasPage() {
             <div className="space-y-4 text-gray-300 leading-relaxed mb-14">
               <p>
                 <strong className="text-white">Bez zaliczki.</strong> Rodzina nie musi mieć gotówki, żeby zorganizować
-                pogrzeb. Koszt rozliczamy z zasiłku pogrzebowego ZUS lub KRUS (7000 zł dla zgonów od 1 stycznia
-                2026 r.), a wycenę podajemy przed podpisaniem umowy.{' '}
+                pogrzeb na start. Koszt rozliczamy z zasiłku pogrzebowego ZUS lub KRUS (7000 zł dla zgonów od 1 stycznia
+                2026 r.), a wycenę podajemy przed podpisaniem umowy. Jeśli koszt przekroczy zasiłek albo zasiłek
+                nie przysługuje, różnicę uzgadniamy z rodziną z góry.{' '}
                 <Link href="/pogrzeb-bez-zaliczki" className="text-primary underline">Jak to działa</Link>.
               </p>
               <p>

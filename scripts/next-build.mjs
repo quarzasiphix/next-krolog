@@ -4,6 +4,14 @@ import { join } from 'node:path'
 
 const root = process.cwd()
 
+// Fail fast if public/_redirects would exceed Cloudflare Pages limits (silently skipped lines otherwise).
+const redirectCheck = spawnSync(process.execPath, [join(root, 'scripts', 'check-redirects.mjs')], {
+  stdio: 'inherit',
+})
+if (redirectCheck.status !== 0) {
+  process.exit(redirectCheck.status ?? 1)
+}
+
 // Refresh the Google rating before building (writes lib/data/google-rating.json).
 // Never fails the build — the script keeps the last good value on any error.
 const ratingResult = spawnSync(process.execPath, [join(root, 'scripts', 'fetch-google-rating.mjs')], {

@@ -380,7 +380,7 @@ export default function CoZrobicPoSmierciPage() {
         relatedServices={[
           {
             title: 'Organizacja Pogrzebu',
-            href: '/uslugi/organizacja-pogrzebow-lodz',
+            href: '/pogrzeb-lodz',
             description: 'Kompleksowa organizacja ceremonii pogrzebowej z formalnościami'
           },
           {

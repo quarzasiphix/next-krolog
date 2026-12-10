@@ -40,63 +40,67 @@ const topRoutes = [
   { label: 'Irlandia – Polska', href: '/uslugi/sprowadzenie-zwlok-z-irlandii' },
 ]
 
-const HomePageClient = () => {
-  return (
-    <>
-      <Hero />
+// International repatriation is a separate customer journey: kept on the homepage for discovery,
+// but placed after the local funeral content (docs/seo/SEO-IMPLEMENTATION-PLAN.md, batch 2.1).
+const InternationalSection = () => (
+    <section className="bg-[#090909] py-14 md:py-20">
+      <div className="container mx-auto px-4">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-10 text-center">
+            <div className="mb-4 inline-flex items-center rounded-full border border-primary/35 bg-primary/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+              Dodatkowa specjalizacja
+            </div>
+            <h2 className="text-3xl md:text-4xl font-playfair text-white">
+              Pomagamy także w transporcie zmarłych i sprowadzeniu zwłok do Polski
+            </h2>
+            <p className="mx-auto mt-4 max-w-4xl text-base leading-8 text-gray-300">
+              Oprócz kompleksowej organizacji pogrzebów prowadzimy również sprawy transportowe. Jeśli zgon nastąpił poza miejscem planowanego pochówku, pomagamy w formalnościach, odbiorze i bezpiecznym przewozie do Polski lub na terenie kraju.
+            </p>
+          </div>
 
-      <section className="bg-[#090909] py-14 md:py-20">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-6xl">
-            <div className="mb-10 text-center">
-              <div className="mb-4 inline-flex items-center rounded-full border border-primary/35 bg-primary/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-                Dodatkowa specjalizacja
+          <div className="grid gap-5 lg:grid-cols-3">
+            {internationalHighlights.map((item) => (
+              <div key={item.title} className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-7 shadow-[0_24px_80px_rgba(0,0,0,0.22)]">
+                <p className="text-xs uppercase tracking-[0.18em] text-primary/80 mb-3">Transport 24/7</p>
+                <h3 className="text-2xl font-playfair text-white">{item.title}</h3>
+                <p className="mt-4 text-sm leading-7 text-gray-300">{item.description}</p>
+                <a
+                  href={item.href}
+                  className="mt-6 inline-flex items-center justify-center rounded-md border border-primary/35 bg-primary/10 px-5 py-3 font-medium text-primary transition hover:border-primary hover:bg-primary/15"
+                >
+                  {item.cta}
+                </a>
               </div>
-              <h2 className="text-3xl md:text-4xl font-playfair text-white">
-                Pomagamy także w transporcie zmarłych i sprowadzeniu zwłok do Polski
-              </h2>
-              <p className="mx-auto mt-4 max-w-4xl text-base leading-8 text-gray-300">
-                Oprócz kompleksowej organizacji pogrzebów prowadzimy również sprawy transportowe. Jeśli zgon nastąpił poza miejscem planowanego pochówku, pomagamy w formalnościach, odbiorze i bezpiecznym przewozie do Polski lub na terenie kraju.
-              </p>
-            </div>
+            ))}
+          </div>
 
-            <div className="grid gap-5 lg:grid-cols-3">
-              {internationalHighlights.map((item) => (
-                <div key={item.title} className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-7 shadow-[0_24px_80px_rgba(0,0,0,0.22)]">
-                  <p className="text-xs uppercase tracking-[0.18em] text-primary/80 mb-3">Transport 24/7</p>
-                  <h3 className="text-2xl font-playfair text-white">{item.title}</h3>
-                  <p className="mt-4 text-sm leading-7 text-gray-300">{item.description}</p>
-                  <a
-                    href={item.href}
-                    className="mt-6 inline-flex items-center justify-center rounded-md border border-primary/35 bg-primary/10 px-5 py-3 font-medium text-primary transition hover:border-primary hover:bg-primary/15"
-                  >
-                    {item.cta}
-                  </a>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-8 rounded-[1.75rem] border border-primary/20 bg-gradient-to-br from-primary/10 via-black/50 to-black/80 p-8 md:p-10">
-              <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.22em] text-primary/80 mb-3">Europa i zagranica</p>
-                  <h3 className="text-3xl font-playfair text-white">Pomagamy w transporcie zmarłych do Polski z Europy i z zagranicy</h3>
-                  <p className="mt-4 text-base leading-8 text-gray-300">
-                    Organizujemy odbiór z placówki, wspieramy w formalnościach i koordynujemy bezpieczny przewóz do Polski. Jeśli sprawa jest pilna, rodzina może zadzwonić od razu i od pierwszej rozmowy otrzyma konkretne wsparcie.
-                  </p>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {topRoutes.map((route) => (
-                    <Link key={route.label} href={route.href} className="rounded-xl border border-white/10 bg-black/35 px-4 py-4 text-sm text-gray-100 transition hover:border-primary/40 hover:text-white">
-                      {route.label}
-                    </Link>
-                  ))}
-                </div>
+          <div className="mt-8 rounded-[1.75rem] border border-primary/20 bg-gradient-to-br from-primary/10 via-black/50 to-black/80 p-8 md:p-10">
+            <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+              <div>
+                <p className="text-xs uppercase tracking-[0.22em] text-primary/80 mb-3">Europa i zagranica</p>
+                <h3 className="text-3xl font-playfair text-white">Pomagamy w transporcie zmarłych do Polski z Europy i z zagranicy</h3>
+                <p className="mt-4 text-base leading-8 text-gray-300">
+                  Organizujemy odbiór z placówki, wspieramy w formalnościach i koordynujemy bezpieczny przewóz do Polski. Jeśli sprawa jest pilna, rodzina może zadzwonić od razu i od pierwszej rozmowy otrzyma konkretne wsparcie.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {topRoutes.map((route) => (
+                  <Link key={route.label} href={route.href} className="rounded-xl border border-white/10 bg-black/35 px-4 py-4 text-sm text-gray-100 transition hover:border-primary/40 hover:text-white">
+                    {route.label}
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
+)
+
+const HomePageClient = () => {
+  return (
+    <>
+      <Hero />
 
       <NoUpfrontCosts />
       <Services />
@@ -115,6 +119,7 @@ const HomePageClient = () => {
       <ServicesTable />
       <FAQ />
       <About />
+      <InternationalSection />
       <Contact />
 
       <section className="py-10 bg-black/95">
@@ -122,17 +127,14 @@ const HomePageClient = () => {
           <div className="max-w-6xl mx-auto">
             <h2 className="text-3xl font-playfair text-white text-center mb-8">Najważniejsze strony</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <Link href="/zaklad-pogrzebowy-lodz" className="bg-black/40 border border-white/10 rounded-lg p-4 text-gray-200 hover:border-primary/40 hover:text-white transition-colors">
-                Zakład Pogrzebowy Łódź – całodobowy
-              </Link>
               <Link href="/pogrzeb-lodz" className="bg-black/40 border border-white/10 rounded-lg p-4 text-gray-200 hover:border-primary/40 hover:text-white transition-colors">
                 Pogrzeby Łódź – organizacja i koszty
               </Link>
               <Link href="/nekrologi-lodz" className="bg-black/40 border border-white/10 rounded-lg p-4 text-gray-200 hover:border-primary/40 hover:text-white transition-colors">
                 Nekrologi Łódź
               </Link>
-              <Link href="/nekrolog-lodz" className="bg-black/40 border border-white/10 rounded-lg p-4 text-gray-200 hover:border-primary/40 hover:text-white transition-colors">
-                Nekrolog Łódź
+              <Link href="/obszar-dzialania" className="bg-black/40 border border-white/10 rounded-lg p-4 text-gray-200 hover:border-primary/40 hover:text-white transition-colors">
+                Pogrzeby w okolicach Łodzi
               </Link>
               <Link href="/uslugi-pogrzebowe-lodz" className="bg-black/40 border border-white/10 rounded-lg p-4 text-gray-200 hover:border-primary/40 hover:text-white transition-colors">
                 Usługi Pogrzebowe Łódź

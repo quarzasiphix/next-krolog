@@ -56,17 +56,14 @@ Each page gives the verified address, office (kancelaria) hours, office phone, g
 
 - [Pogrzeb w Łodzi – organizacja, koszty, bez zaliczki](https://nekrolog-lodz.com/pogrzeb-lodz): step-by-step funeral organization in Łódź, 2026 cost guide, traditional vs cremation, ZUS benefit.
 - [Nekrologi Łódź](https://nekrolog-lodz.com/nekrologi-lodz): obituaries and death notices in Łódź, klepsydry by cemetery.
-- [Homepage](https://nekrolog-lodz.com/): Main brand page for Nekrolog Łódź and the strongest introduction to the business.
-- [Zakład Pogrzebowy Łódź](https://nekrolog-lodz.com/zaklad-pogrzebowy-lodz): Core local-intent page for the funeral home in Łódź.
-- [Usługi pogrzebowe Łódź](https://nekrolog-lodz.com/uslugi-pogrzebowe-lodz): Main funeral services overview page.
+- [Homepage](https://nekrolog-lodz.com/): Funeral home in Łódź (zakład pogrzebowy), main local page.
+- [Usługi pogrzebowe Łódź](https://nekrolog-lodz.com/uslugi-pogrzebowe-lodz): Full service hub (all funeral services).
 - [Pogrzeb bez zaliczki](https://nekrolog-lodz.com/pogrzeb-bez-zaliczki): Important explanation of no-upfront-cost funeral organisation.
 - [Kontakt](https://nekrolog-lodz.com/kontakt): Contact details, phones, and address.
 - [Obszar działania](https://nekrolog-lodz.com/obszar-dzialania): towns around Łódź served (Zgierz, Pabianice, Aleksandrów Łódzki, Konstantynów Łódzki, Zduńska Wola, Łowicz, Sieradz).
 
 ## Services
 
-- [Usługi](https://nekrolog-lodz.com/uslugi): Full service hub.
-- [Organizacja pogrzebów](https://nekrolog-lodz.com/uslugi/organizacja-pogrzebow-lodz): Funeral planning and ceremony coordination.
 - [Transport zmarłych](https://nekrolog-lodz.com/uslugi/transport-zmarlych-lodz): Domestic transport of the deceased.
 - [Sprowadzenie zwłok z zagranicy](https://nekrolog-lodz.com/uslugi/sprowadzenie-zwlok-z-zagranicy): International repatriation and paperwork support.
 - [Krematorium Łódź](https://nekrolog-lodz.com/uslugi/krematorium-lodz): Cremation-related service page.
@@ -94,7 +91,6 @@ Each page gives the verified address, office (kancelaria) hours, office phone, g
 
 ## Optional
 
-- [O nas](https://nekrolog-lodz.com/o-nas): Company background and trust signals.
-- [Nekrolog Łódź](https://nekrolog-lodz.com/nekrolog-lodz): Brand/entity clarification page.
+- [O nas](https://nekrolog-lodz.com/o-nas): Company background; explains that "Nekrolog Łódź" is the funeral home's name (Jolanta Kostowska).
 - [Polityka prywatności](https://nekrolog-lodz.com/polityka-prywatnosci): Privacy policy.
 - [Regulamin](https://nekrolog-lodz.com/regulamin): Terms page.

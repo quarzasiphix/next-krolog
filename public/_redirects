@@ -1,7 +1,17 @@
-# Canonical host redirects (www/http -> https apex)
-https://www.nekrolog-lodz.com/* https://nekrolog-lodz.com/:splat 301!
-http://www.nekrolog-lodz.com/* https://nekrolog-lodz.com/:splat 301!
-http://nekrolog-lodz.com/* https://nekrolog-lodz.com/:splat 301!
+# Cloudflare Pages redirects.
+# Limits: 2000 static + 100 dynamic rules. Any rule placed AFTER a rule with a splat (*) or
+# placeholder (:name) counts as dynamic, so ALL splat/placeholder rules must stay at the very end.
+# Host-level redirects (www -> apex, http -> https) are not supported here; they live in a
+# Cloudflare Redirect Rule on the zone. Checked by scripts/check-redirects.mjs.
+
+# 2026-12-10: duplicate commercial pages consolidated (docs/seo/SEO-IMPLEMENTATION-PLAN.md batch 1)
+/zaklad-pogrzebowy-lodz / 301
+/uslugi/organizacja-pogrzebow-lodz /pogrzeb-lodz 301
+/uslugi/organizacja-pogrzebow-lodz/ /pogrzeb-lodz 301
+/nekrolog-lodz /o-nas 301
+/uslugi /uslugi-pogrzebowe-lodz 301
+/uslugi/ /uslugi-pogrzebowe-lodz 301
+/test-posthog / 301
 
 # Legacy asortyment URLs without -lodz suffix
 /asortyment/trumny /asortyment/trumny-lodz 301
@@ -22,8 +32,8 @@ http://nekrolog-lodz.com/* https://nekrolog-lodz.com/:splat 301!
 /uslugi-pogrzebowe/ /uslugi-pogrzebowe-lodz 301
 /uslugi/transport-zmarlych /uslugi/transport-zmarlych-lodz 301
 /uslugi/transport-zmarlych/ /uslugi/transport-zmarlych-lodz 301
-/uslugi/organizacja-pogrzebow /uslugi/organizacja-pogrzebow-lodz 301
-/uslugi/organizacja-pogrzebow/ /uslugi/organizacja-pogrzebow-lodz 301
+/uslugi/organizacja-pogrzebow /pogrzeb-lodz 301
+/uslugi/organizacja-pogrzebow/ /pogrzeb-lodz 301
 /uslugi/krematorium /uslugi/krematorium-lodz 301
 /uslugi/krematorium/ /uslugi/krematorium-lodz 301
 /uslugi/oprawa-muzyczna /uslugi/oprawa-muzyczna-lodz 301
@@ -56,11 +66,7 @@ http://nekrolog-lodz.com/* https://nekrolog-lodz.com/:splat 301!
 # Legacy WordPress endpoints
 /feed/ /poradnik 301
 /feed /poradnik 301
-/tag/* /poradnik 301
-/category/* /poradnik 301
 /wp-login.php / 301
-/wp-admin/* / 301
-/wp-json/* / 301
 /xmlrpc.php / 301
 
 # Legacy article URLs moved under /poradnik
@@ -102,8 +108,8 @@ http://nekrolog-lodz.com/* https://nekrolog-lodz.com/:splat 301!
 /o-jakiej-porze-roku-moze-byc-przeprowadzana-ekshumacja/feed/ /poradnik/o-jakiej-porze-roku-moze-byc-przeprowadzana-ekshumacja 301
 
 # Trailing slash normalization (Cloudflare handles via Pages settings, but explicit for safety)
-/zaklad-pogrzebowy-lodz/ /zaklad-pogrzebowy-lodz 301
-/nekrolog-lodz/ /nekrolog-lodz 301
+/zaklad-pogrzebowy-lodz/ / 301
+/nekrolog-lodz/ /o-nas 301
 /nekrologi-lodz/ /nekrologi-lodz 301
 /uslugi/calodobowy-przewoz-zwlok-lodz /uslugi/transport-zmarlych-lodz 301
 /uslugi/calodobowy-przewoz-zwlok-lodz/ /uslugi/transport-zmarlych-lodz 301
@@ -271,3 +277,10 @@ http://nekrolog-lodz.com/* https://nekrolog-lodz.com/:splat 301!
 /pl/miasta/sztokholm/ /uslugi/sprowadzenie-zwlok-ze-skandynawii 301
 /pl/trasy/transport-zwlok-z-sztokholm-do-polski /uslugi/sprowadzenie-zwlok-ze-skandynawii 301
 /pl/trasy/transport-zwlok-z-sztokholm-do-polski/ /uslugi/sprowadzenie-zwlok-ze-skandynawii 301
+
+
+# Splat rules: keep LAST (see header).
+/tag/* /poradnik 301
+/category/* /poradnik 301
+/wp-admin/* / 301
+/wp-json/* / 301

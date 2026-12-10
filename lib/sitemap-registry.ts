@@ -95,7 +95,6 @@ const CONTENT_LAST_MODIFIED = {
 // URL slug registries
 export const SLUGS = {
   services: [
-    'organizacja-pogrzebow-lodz',
     'oprawa-muzyczna-lodz',
     'transport-zmarlych-lodz',
     'ceremonie-pogrzebowe-lodz',
@@ -142,18 +141,6 @@ export function generateSitemapEntries(baseUrl: string): SitemapEntry[] {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/zaklad-pogrzebowy-lodz`,
-      lastModified: CONTENT_LAST_MODIFIED.homepage,
-      changeFrequency: 'weekly',
-      priority: 0.95,
-    },
-    {
-      url: `${baseUrl}/nekrolog-lodz`,
-      lastModified: CONTENT_LAST_MODIFIED.homepage,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
       url: `${baseUrl}/klepsydra`,
       lastModified: '2026-06-04T12:00:00Z',
       changeFrequency: 'monthly',
@@ -186,12 +173,6 @@ export function generateSitemapEntries(baseUrl: string): SitemapEntry[] {
   )
 
   // Service pages
-  entries.push({
-    url: `${baseUrl}/uslugi`,
-    lastModified: CONTENT_LAST_MODIFIED.services.main,
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  })
 
   entries.push(
     {

@@ -6,7 +6,7 @@ import { BreadcrumbController } from '@/components/breadcrumb-context'
 
 export const metadata: Metadata = {
   title: { absolute: 'Pogrzeb w Łodzi Bez Kosztów Z Góry – Rozliczenie z ZUS i KRUS | Nekrolog Łódź' },
-  description: 'Organizujemy pogrzeby w Łodzi bez zaliczki – pokrywamy koszty i rozliczamy bezpośrednio z zasiłkiem pogrzebowym ZUS lub KRUS. Nie musisz mieć gotówki. Tel: +48 602 274 661.',
+  description: 'Pogrzeb w Łodzi bez zaliczki: koszt rozliczamy z zasiłku pogrzebowego ZUS/KRUS (7000 zł), a ewentualną różnicę ustalamy z góry. Jak to działa – tel. 602 274 661.',
   keywords: [
     'pogrzeb bez zaliczki łódź',
     'tani pogrzeb łódź',
@@ -228,8 +228,11 @@ export default function PogrzebBezZaliczkiPage() {
                     <div>
                       <h3 className="text-xl font-medium text-white mb-2">Zasiłek Pogrzebowy</h3>
                       <p className="text-gray-300 mb-3">
-                        Zasiłek pogrzebowy z ZUS/KRUS wynosi 7000 zł. To kwota, którą państwo wypłaca na pokrycie 
-                        kosztów pogrzebu osoby ubezpieczonej.
+                        Zasiłek pogrzebowy z ZUS/KRUS wynosi 7000 zł przy zgonie od 1 stycznia 2026 r. Członek rodziny
+                        otrzymuje go w pełnej kwocie, inna osoba – do wysokości poniesionych kosztów. Wniosek składa się
+                        w ciągu 12 miesięcy od zgonu, a we wniosku Z-12 można upoważnić zakład pogrzebowy do odbioru
+                        zasiłku. Jeśli koszt pogrzebu jest wyższy albo zasiłek nie przysługuje, różnicę ustalamy z rodziną
+                        przed podpisaniem umowy.
                       </p>
                       <p className="text-sm text-gray-400">
                         Więcej informacji: <Link href="/poradnik/zasilek-pogrzebowy-zus" className="text-primary hover:underline">
@@ -304,7 +307,8 @@ export default function PogrzebBezZaliczkiPage() {
                   <p className="text-gray-300">
                     Nie, to nie jest darmowy pogrzeb. Organizujemy pogrzeb i finansujemy koszty, a następnie 
                     rozliczamy się z zasiłkiem pogrzebowym ZUS/KRUS. To forma finansowania, która pozwala 
-                    uniknąć płatności z góry w trudnym czasie.
+                    uniknąć płatności z góry w trudnym czasie. Jeśli wybrany pogrzeb kosztuje więcej niż zasiłek,
+                    rodzina dopłaca różnicę – jej wysokość znasz przed podpisaniem umowy.
                   </p>
                 </CardContent>
               </Card>

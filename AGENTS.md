@@ -44,12 +44,13 @@ Important: this codebase contains historical migration docs mentioning other dep
 
 Main content clusters in `app/`:
 
-- Homepage + core service intent page:
+- Homepage (targets "zakład pogrzebowy łódź"; `/zaklad-pogrzebowy-lodz` and `/nekrolog-lodz` were merged and 301 to `/` and `/o-nas`):
   - `/`
-  - `/zaklad-pogrzebowy-lodz`
 - Services:
-  - `/uslugi-pogrzebowe-lodz`
+  - `/uslugi-pogrzebowe-lodz` (the services hub; `/uslugi` 301s here and there is no `/uslugi` page)
+  - `/pogrzeb-lodz` (organisation + costs; replaced `/uslugi/organizacja-pogrzebow-lodz`)
   - `/uslugi/*`
+- Redirects: `public/_redirects` is checked by `scripts/check-redirects.mjs` (run by `npm run build`). Static rules first, splat rules last: Cloudflare Pages allows only 100 dynamic rules and silently drops the rest.
 - Assortment:
   - `/asortyment/*`
 - Guides:

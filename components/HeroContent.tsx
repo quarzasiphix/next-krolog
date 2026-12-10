@@ -25,19 +25,22 @@ const HeroContent = () => {
               <span>+48 602 274 661</span>
             </a>
             <a
-              href="/uslugi-pogrzebowe-lodz"
+              href="/pogrzeb-lodz"
               className="inline-flex items-center justify-center rounded-md border border-primary/40 bg-black/35 px-6 py-4 font-medium text-white transition-all duration-200 hover:border-primary hover:bg-primary/10"
             >
-              Usługi pogrzebowe Łódź
+              Jak zorganizować pogrzeb i ile kosztuje
             </a>
             <a
-              href="/uslugi/sprowadzenie-zwlok-z-zagranicy"
+              href="/pogrzeb-bez-zaliczki"
               className="inline-flex items-center justify-center rounded-md border border-white/20 bg-black/20 px-6 py-4 font-medium text-gray-100 transition-all duration-200 hover:border-primary/40 hover:text-white"
             >
-              Transport i sprowadzenie zwłok
+              Jak działa pogrzeb bez zaliczki
             </a>
           </div>
-          <p className="text-sm font-medium text-white">Dostępni całodobowo dla rodzin w Łodzi, okolicach i w sprawach pilnego transportu</p>
+          <p className="text-sm font-medium text-white">
+            Telefon odbieramy całą dobę. Biuro: ul. Legionów 48, Łódź.{' '}
+            <a href="/uslugi/sprowadzenie-zwlok-z-zagranicy" className="text-gray-300 underline hover:text-white">Sprowadzenie zmarłego z zagranicy</a>
+          </p>
         </div>
 
         <ol className="mx-auto mb-10 grid max-w-3xl gap-2 text-left text-sm text-gray-300 sm:grid-cols-3">
@@ -47,7 +50,7 @@ const HeroContent = () => {
         </ol>
 
         <p className="mx-auto max-w-[58rem] text-[16px] md:text-[17px] mb-10 text-gray-300/85 leading-loose mt-6">
-          Jako ponad 30-letnia firma rodzinna wspieramy rodziny z empatią, dyskrecją i spokojnym prowadzeniem każdego etapu. Nasza podstawowa rola to kompleksowa organizacja pogrzebu, a dodatkowo pomagamy także w krajowym i międzynarodowym transporcie zmarłych oraz sprowadzaniu ciała do Polski.
+          Jesteśmy rodzinną firmą prowadzoną przez Jolantę Kostowską. Po telefonie przyjeżdżamy po zmarłego, a potem załatwiamy za rodzinę akt zgonu w USC, termin na cmentarzu i w parafii oraz wniosek o zasiłek pogrzebowy. Rodzina decyduje o ceremonii – resztą zajmujemy się my.
         </p>
 
         <div className="mx-auto mb-10 grid max-w-5xl gap-3 text-left md:grid-cols-4">

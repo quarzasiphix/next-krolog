@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { BUSINESS_INFO, SITE_URL } from '@/lib/constants'
-import { buildAggregateRating, buildReviewNodes } from '@/lib/reputation'
 
 type JsonLdObject = Record<string, unknown>
 
@@ -271,8 +270,8 @@ export function buildFuneralHomeJsonLd({
       priceCurrency: 'PLN',
       availability: 'https://schema.org/InStock',
     })),
-    aggregateRating: buildAggregateRating(),
-    review: buildReviewNodes(),
+    // No aggregateRating/review here: Google ignores self-serving LocalBusiness review markup and the
+    // count drifts from the live Google profile. Reviews stay visible on the page instead.
   }
 }
 
