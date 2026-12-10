@@ -241,8 +241,8 @@ export default function FormalnosciZastepstwoPage() {
                       <ul className="space-y-3">
                         <li className="flex items-start gap-2 text-gray-300">
                           <CheckCircle2 className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                          <span><strong className="text-white">Organizacja bez kosztów z góry</strong> - finansujemy 
-                          wszystkie koszty pogrzebu</span>
+                          <span><strong className="text-white">Organizacja bez kosztów z góry</strong> - nie pobieramy 
+                          zaliczki, koszt rozliczamy z zasiłku pogrzebowego</span>
                         </li>
                         <li className="flex items-start gap-2 text-gray-300">
                           <CheckCircle2 className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
@@ -280,7 +280,7 @@ export default function FormalnosciZastepstwoPage() {
                           <div className="bg-primary/20 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">
                             <span className="text-primary font-bold">2</span>
                           </div>
-                          <p className="text-gray-300">Organizujemy pogrzeb - finansujemy wszystkie koszty</p>
+                          <p className="text-gray-300">Organizujemy pogrzeb - bez zaliczki</p>
                         </div>
                         <div className="flex items-start gap-3">
                           <div className="bg-primary/20 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">

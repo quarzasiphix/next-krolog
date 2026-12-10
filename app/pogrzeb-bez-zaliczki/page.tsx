@@ -42,7 +42,7 @@ export default function PogrzebBezZaliczkiPage() {
               Pogrzeb Bez Zaliczki w Łodzi
             </h1>
             <p className="text-xl text-gray-300 mb-8">
-              Organizujemy pogrzeb i finansujemy wszystkie koszty. Rozliczenie następuje bezpośrednio z zasiłkiem pogrzebowym ZUS/KRUS. Nie musisz martwić się o pieniądze w tym trudnym czasie.
+              Organizujemy pogrzeb bez zaliczki, a koszt rozliczamy bezpośrednio z zasiłku pogrzebowego ZUS/KRUS. Jeśli koszt jest wyższy od zasiłku, dopłatę ustalamy z rodziną przed podpisaniem umowy.
             </p>
             <div className="bg-black/40 border border-white/10 rounded-lg p-5 mb-8 text-left">
               <p className="text-white font-medium mb-2">Szybka odpowiedź</p>
@@ -63,7 +63,7 @@ export default function PogrzebBezZaliczkiPage() {
                   </div>
                   <h3 className="text-lg font-medium text-white mb-2">Organizujemy Pogrzeb</h3>
                   <p className="text-gray-300 text-sm">
-                    Przejmujemy całą organizację i finansujemy wszystkie koszty
+                    Przejmujemy całą organizację i nie pobieramy zaliczki
                   </p>
                 </div>
                 <div>

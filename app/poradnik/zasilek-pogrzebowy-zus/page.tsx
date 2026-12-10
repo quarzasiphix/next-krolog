@@ -91,7 +91,7 @@ export default function ZasilekPogrzebowyZUSPage() {
                   <ul className="space-y-3 text-gray-300">
                     <li className="flex items-start gap-2">
                       <span className="text-primary mt-1">1.</span>
-                      <span>Organizujemy pogrzeb i finansujemy wszystkie koszty</span>
+                      <span>Organizujemy pogrzeb bez zaliczki – koszt rozliczamy z zasiłku</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-primary mt-1">2.</span>

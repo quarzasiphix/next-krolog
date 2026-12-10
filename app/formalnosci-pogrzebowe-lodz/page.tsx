@@ -91,7 +91,7 @@ const faqData = [
   {
     question: 'Czy mogę zorganizować pogrzeb bez gotówki?',
     answer:
-      'Tak. Jako zakład pogrzebowy w Łodzi organizujemy pogrzeb bez kosztów z góry – pokrywamy koszty i rozliczamy się bezpośrednio z zasiłkiem pogrzebowym ZUS lub KRUS po pogrzebie.',
+      'Tak. Jako zakład pogrzebowy w Łodzi organizujemy pogrzeb bez kosztów z góry – rozliczamy się bezpośrednio z zasiłku pogrzebowego ZUS lub KRUS po pogrzebie. Jeśli koszt jest wyższy od zasiłku, dopłatę ustalamy z rodziną przed podpisaniem umowy.',
   },
   {
     question: 'Jakie dokumenty są potrzebne do pogrzebu?',

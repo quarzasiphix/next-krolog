@@ -353,8 +353,8 @@ export default function WyborZakladuPage() {
                       Nekrolog Łódź - Jolanta Kostowska
                     </h3>
                     <p className="text-gray-300 mb-4 text-center">
-                      Organizujemy pogrzeby bez żadnych kosztów z góry. Finansujemy wszystko i rozliczamy się 
-                      bezpośrednio z zasiłkiem pogrzebowym z ZUS lub KRUS.
+                      Organizujemy pogrzeby bez kosztów z góry i rozliczamy się bezpośrednio z zasiłku pogrzebowego
+                      z ZUS lub KRUS. Jeśli koszt jest wyższy od zasiłku, dopłatę ustalamy z rodziną przed podpisaniem umowy.
                     </p>
                     
                     <div className="space-y-3 mb-6">
@@ -371,7 +371,7 @@ export default function WyborZakladuPage() {
                           <span className="text-primary font-bold">2</span>
                         </div>
                         <p className="text-gray-300">
-                          <strong className="text-white">My organizujemy pogrzeb</strong> - finansujemy wszystkie koszty
+                          <strong className="text-white">My organizujemy pogrzeb</strong> - bez zaliczki
                         </p>
                       </div>
                       <div className="flex items-start gap-3">
@@ -379,7 +379,7 @@ export default function WyborZakladuPage() {
                           <span className="text-primary font-bold">3</span>
                         </div>
                         <p className="text-gray-300">
-                          <strong className="text-white">Rozliczamy się z zasiłkiem</strong> - Ty nie płacisz nic
+                          <strong className="text-white">Rozliczamy się z zasiłkiem</strong> - ewentualną dopłatę ponad zasiłek znasz z góry
                         </p>
                       </div>
                     </div>
@@ -403,7 +403,7 @@ export default function WyborZakladuPage() {
                     <ul className="space-y-2">
                       <li className="flex items-start gap-2 text-gray-300">
                         <CheckCircle2 className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                        <span>Organizacja pogrzebu bez żadnych kosztów z góry</span>
+                        <span>Organizacja pogrzebu bez kosztów z góry</span>
                       </li>
                       <li className="flex items-start gap-2 text-gray-300">
                         <CheckCircle2 className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
@@ -443,8 +443,8 @@ export default function WyborZakladuPage() {
                     <div className="bg-primary/10 border border-primary/30 rounded-lg p-4">
                       <h3 className="text-lg font-medium text-white mb-2">Bez Kosztów z Góry</h3>
                       <p className="text-gray-300">
-                        Organizujemy pogrzeb i finansujemy wszystkie koszty. Rozliczenie następuje bezpośrednio 
-                        z zasiłkiem pogrzebowym ZUS/KRUS. Nie musisz martwić się o pieniądze w tym trudnym czasie.
+                        Organizujemy pogrzeb bez zaliczki, a koszt rozliczamy bezpośrednio z zasiłku pogrzebowego
+                        ZUS/KRUS. Jeśli koszt jest wyższy od zasiłku, dopłatę ustalamy z rodziną przed podpisaniem umowy.
                       </p>
                     </div>
                     

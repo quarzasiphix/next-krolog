@@ -260,8 +260,8 @@ export default function CoZrobicPoSmierciPage() {
                     Czy muszę płacić za pogrzeb z góry?
                   </h3>
                   <p className="text-gray-300">
-                    Nie. Organizujemy pogrzeb i finansujemy wszystkie koszty. Rozliczenie następuje bezpośrednio 
-                    z zasiłkiem pogrzebowym ZUS/KRUS. Nie musisz martwić się o pieniądze w tym trudnym czasie.
+                    Nie. Organizujemy pogrzeb bez zaliczki, a koszt rozliczamy bezpośrednio z zasiłku pogrzebowego
+                    ZUS/KRUS. Jeśli koszt jest wyższy od zasiłku, dopłatę ustalamy z rodziną przed podpisaniem umowy.
                   </p>
                 </CardContent>
               </Card>

@@ -91,7 +91,7 @@ const NoUpfrontCosts = () => {
                       <span className="text-primary font-bold">2</span>
                     </div>
                     <p className="text-gray-300">
-                      <strong className="text-white">My organizujemy pogrzeb</strong> - finansujemy wszystkie koszty
+                      <strong className="text-white">My organizujemy pogrzeb</strong> - nie pobieramy zaliczki
                     </p>
                   </div>
                   <div className="flex items-start gap-3">
@@ -99,7 +99,7 @@ const NoUpfrontCosts = () => {
                       <span className="text-primary font-bold">3</span>
                     </div>
                     <p className="text-gray-300">
-                      <strong className="text-white">Rozliczamy się z zasiłku</strong> - Ty nie płacisz nic z własnej kieszeni
+                      <strong className="text-white">Rozliczamy się z zasiłku</strong> - ewentualną dopłatę ponad zasiłek znasz z góry
                     </p>
                   </div>
                 </div>

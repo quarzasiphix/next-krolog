@@ -29,7 +29,7 @@ export default function PogrzebBezSrodkowPage() {
         name: 'Co zrobić gdy nie mam pieniędzy na pogrzeb?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Gdy nie masz środków na pogrzeb, możesz skorzystać z zasiłku pogrzebowego z ZUS/KRUS oraz wybrać zakład pogrzebowy, który organizuje pogrzeb bez wpłaty z góry. Zakład Nekrolog Łódź finansuje wszystkie koszty i rozlicza się bezpośrednio z zasiłkiem pogrzebowym, bez wymagania zaliczki od rodziny.',
+          text: 'Gdy nie masz środków na pogrzeb, możesz skorzystać z zasiłku pogrzebowego z ZUS/KRUS oraz wybrać zakład pogrzebowy, który organizuje pogrzeb bez wpłaty z góry. Zakład Nekrolog Łódź nie wymaga zaliczki i rozlicza koszt bezpośrednio z zasiłku pogrzebowego; ewentualną dopłatę ponad zasiłek ustala z rodziną z góry.',
         },
       },
       {
@@ -45,7 +45,7 @@ export default function PogrzebBezSrodkowPage() {
         name: 'Czy zakład pogrzebowy może zorganizować pogrzeb bez wpłaty z góry?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Tak, niektóre zakłady pogrzebowe oferują organizację pogrzebu bez wymagania wpłaty z góry. Zakład Nekrolog Łódź finansuje wszystkie koszty pogrzebu i rozlicza się bezpośrednio z zasiłkiem pogrzebowym z ZUS/KRUS. Rodzina nie musi martwić się o pieniądze w trudnym czasie.',
+          text: 'Tak, niektóre zakłady pogrzebowe oferują organizację pogrzebu bez wymagania wpłaty z góry. Zakład Nekrolog Łódź nie wymaga zaliczki i rozlicza koszt bezpośrednio z zasiłku pogrzebowego z ZUS/KRUS. Jeśli koszt jest wyższy od zasiłku, dopłatę ustalamy z rodziną przed podpisaniem umowy.',
         },
       },
     ],
@@ -196,7 +196,7 @@ export default function PogrzebBezSrodkowPage() {
                       <h3 className="text-lg font-medium text-white mb-3">1. Zakład Pogrzebowy Bez Wpłaty z Góry</h3>
                       <p className="text-gray-300 mb-3">
                         Niektóre zakłady pogrzebowe oferują organizację pogrzebu bez wymagania wpłaty z góry. 
-                        Finansują wszystkie koszty i czekają na zasiłek pogrzebowy.
+                        Pokrywają koszty z góry i rozliczają się z zasiłku pogrzebowego.
                       </p>
                       <div className="bg-primary/10 border border-primary/30 rounded-lg p-3">
                         <p className="text-gray-300">
@@ -269,7 +269,7 @@ export default function PogrzebBezSrodkowPage() {
                           <div className="bg-primary/20 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">
                             <span className="text-primary font-bold">2</span>
                           </div>
-                          <p className="text-gray-300">Zakład organizuje pogrzeb - finansuje wszystkie koszty</p>
+                          <p className="text-gray-300">Zakład organizuje pogrzeb - bez zaliczki</p>
                         </div>
                         <div className="flex items-start gap-3">
                           <div className="bg-primary/20 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">
@@ -343,8 +343,8 @@ export default function PogrzebBezSrodkowPage() {
                         </li>
                         <li className="flex items-start gap-2 text-gray-300">
                           <CheckCircle2 className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                          <span><strong className="text-white">Finansujemy wszystko</strong> - ponosimy koszty 
-                          pogrzebu z własnych środków</span>
+                          <span><strong className="text-white">Bez zaliczki</strong> - koszty pokrywamy z góry, 
+                          a dopłatę ponad zasiłek (jeśli jest) ustalamy przed umową</span>
                         </li>
                         <li className="flex items-start gap-2 text-gray-300">
                           <CheckCircle2 className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
@@ -455,9 +455,9 @@ export default function PogrzebBezSrodkowPage() {
                     </h3>
                     <p className="text-gray-300">
                       Gdy nie masz środków na pogrzeb, możesz skorzystać z zasiłku pogrzebowego z ZUS/KRUS oraz wybrać 
-                      zakład pogrzebowy, który organizuje pogrzeb bez wpłaty z góry. Zakład Nekrolog Łódź finansuje 
-                      wszystkie koszty i rozlicza się bezpośrednio z zasiłkiem pogrzebowym, bez wymagania zaliczki 
-                      od rodziny.
+                      zakład pogrzebowy, który organizuje pogrzeb bez wpłaty z góry. Zakład Nekrolog Łódź nie wymaga 
+                      zaliczki i rozlicza koszt bezpośrednio z zasiłku pogrzebowego; ewentualną dopłatę ponad zasiłek 
+                      ustala z rodziną z góry.
                     </p>
                   </CardContent>
                 </Card>
@@ -482,8 +482,8 @@ export default function PogrzebBezSrodkowPage() {
                     </h3>
                     <p className="text-gray-300">
                       Tak, niektóre zakłady pogrzebowe oferują organizację pogrzebu bez wymagania wpłaty z góry. 
-                      Zakład Nekrolog Łódź finansuje wszystkie koszty pogrzebu i rozlicza się bezpośrednio z zasiłkiem 
-                      pogrzebowym z ZUS/KRUS. Rodzina nie musi martwić się o pieniądze w trudnym czasie.
+                      Zakład Nekrolog Łódź nie wymaga zaliczki i rozlicza koszt bezpośrednio z zasiłku pogrzebowego
+                      z ZUS/KRUS. Jeśli koszt jest wyższy od zasiłku, dopłatę ustalamy z rodziną przed podpisaniem umowy.
                     </p>
                   </CardContent>
                 </Card>
