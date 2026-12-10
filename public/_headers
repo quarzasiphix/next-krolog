@@ -30,6 +30,13 @@ https://:version.:project.pages.dev/*
   Cache-Control: public, max-age=3600
   Content-Type: text/plain
 
+# Markdown copies of pages for AI assistants (scripts/export-markdown.mjs). Not for the search index:
+# the HTML page is canonical.
+/*.md
+  Cache-Control: public, max-age=3600
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+
 /*.css
   Cache-Control: public, max-age=31536000, immutable
 

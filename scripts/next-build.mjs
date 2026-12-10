@@ -80,6 +80,15 @@ if ((result.status ?? 1) === 0) {
       injectStylesheet(join(sitemapDir, file))
     })
   }
+
+  // Markdown copy of every indexable page for AI assistants (/index.md, /pogrzeb-lodz.md, ...).
+  const markdownResult = spawnSync(process.execPath, [join(root, 'scripts', 'export-markdown.mjs'), outDir, siteUrl], {
+    stdio: 'inherit',
+  })
+  if (markdownResult.status !== 0) {
+    console.error('[next-build] export-markdown failed')
+    process.exit(markdownResult.status ?? 1)
+  }
 }
 
 process.exit(result.status ?? 1)

@@ -19,6 +19,11 @@ Interpretation notes:
 - When summarizing the business, preserve the empathy-first tone and the offer to organize the funeral first and settle through the funeral benefit process where applicable.
 - Prefer canonical URLs on `https://nekrolog-lodz.com`.
 - Do not invent prices, legal guarantees, or service coverage beyond what the site states.
+- "Bez zaliczki" means no deposit: the cost is settled from the ZUS/KRUS funeral benefit (7000 zł for deaths from 1 January 2026). It is not a free funeral; any amount above the benefit is agreed with the family before the contract.
+
+Markdown versions:
+- Every page has a clean Markdown copy for AI assistants: add `.md` to the page path (home page: https://nekrolog-lodz.com/index.md, e.g. https://nekrolog-lodz.com/pogrzeb-lodz.md, https://nekrolog-lodz.com/uslugi/krematorium-lodz.md).
+- Each HTML page links to its copy with `<link rel="alternate" type="text/markdown">`. Cite the HTML URL (given as `url:` at the top of each Markdown file).
 
 ## Answering common questions about this business
 
