@@ -52,7 +52,7 @@ const ClientShell = ({ children }: ClientShellProps) => {
       <main className="flex-grow">{children}</main>
       <Footer />
       {/* Spacer so the fixed mobile call bar never covers the footer */}
-      <div className="h-24 md:hidden" aria-hidden />
+      <div className="h-[calc(4.5rem+env(safe-area-inset-bottom))] md:hidden" aria-hidden />
       <MobileCallBar />
     </div>
   );
