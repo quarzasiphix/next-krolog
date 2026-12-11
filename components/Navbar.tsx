@@ -74,7 +74,7 @@ export default function Navbar() {
                     {item.label}<ChevronDown aria-hidden className={'h-4 w-4 transition-transform ' + (desktopValue === item.href ? 'rotate-180' : '')} />
                   </button>
                   <div id={'desktop-nav-' + index} hidden={desktopValue !== item.href}
-                    className="absolute left-1/2 top-full z-50 mt-2 w-[540px] -translate-x-1/2 rounded-lg border border-white/15 bg-[#141414] p-5 shadow-[0_16px_50px_rgba(0,0,0,0.65)]">
+                    className="absolute left-1/2 top-full z-50 mt-2 w-[540px] max-h-[calc(100dvh-6rem)] -translate-x-1/2 overflow-y-auto rounded-lg border border-white/15 bg-[#141414] p-5 shadow-[0_16px_50px_rgba(0,0,0,0.65)]">
                     <div className="grid grid-cols-2 gap-5">
                       {item.groups.map((group, groupIndex) => (
                         <div key={group.label} className={groupIndex ? 'border-l border-white/10 pl-5' : ''}>
