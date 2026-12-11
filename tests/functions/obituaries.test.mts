@@ -643,3 +643,14 @@ test('GET /index.md: the static copy plus the live lists; API down → the stati
   assert.equal(await r2.text(), HOME_MD)
   assert.equal(r2.headers.get('cache-control'), 'no-store')
 })
+
+
+test('search is collapsed initially and expanded when filters or results are present', () => {
+  const p = { filters: { q: null, dzien: null, cmentarz: null }, upcoming: [], latest: [], results: null, unavailable: false, today: '2026-12-11' }
+  const initial = renderHub(p)
+  assert.ok(initial.includes('<details class="ob-search-disclosure"><summary>Szukaj nekrologu</summary>'))
+  assert.ok(initial.includes('Nadchodzące pogrzeby'))
+  const searched = renderHub({ ...p, filters: { ...p.filters, q: 'Kowalski' }, results: [] })
+  assert.ok(searched.includes('<details class="ob-search-disclosure" open>'))
+  assert.ok(searched.includes('value="Kowalski"'))
+})
