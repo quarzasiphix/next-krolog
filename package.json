@@ -9,7 +9,8 @@
     "deploy": "npm run build && wrangler pages deploy",
     "start": "next start",
     "lint": "next lint",
-    "test:functions": "node --import ./tests/functions/resolve-ts.mjs --test tests/functions/obituaries.test.mts"
+    "test:functions": "node --import ./tests/functions/resolve-ts.mjs --test tests/functions/obituaries.test.mts",
+    "test:agent-discovery": "node --test scripts/generate-agent-discovery.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

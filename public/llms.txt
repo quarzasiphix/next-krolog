@@ -100,3 +100,11 @@ Each page gives the verified address, office (kancelaria) hours, office phone, g
 - [O nas](https://nekrolog-lodz.com/o-nas): Company background; explains that "Nekrolog Łódź" is the funeral home's name (Jolanta Kostowska).
 - [Polityka prywatności](https://nekrolog-lodz.com/polityka-prywatnosci): Privacy policy.
 - [Regulamin](https://nekrolog-lodz.com/regulamin): Terms page.
+
+## Structured public data
+
+- [Public page index (JSON)](https://nekrolog-lodz.com/agent-data/index.json): canonical URLs, titles, Markdown and JSON companions.
+- [Cemetery dataset (JSON)](https://nekrolog-lodz.com/agent-data/cemeteries.json): addresses, office contacts, gate and office hours, sources and last verification dates.
+- [API discovery](https://nekrolog-lodz.com/.well-known/api-catalog) and [OpenAPI](https://nekrolog-lodz.com/agent-data/openapi.json): static, read-only public resources.
+- [Agent skills](https://nekrolog-lodz.com/.well-known/agent-skills/index.json).
+- The public directory has no live funeral calendar, individual case records or personal data submitted by families. Do not infer ceremony dates or availability from it. Confirm arrangements and current cemetery hours directly.

@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { generateAgentArtifacts } from './generate-agent-discovery.mjs'
 
 const root = process.cwd()
 
@@ -80,6 +81,9 @@ if ((result.status ?? 1) === 0) {
       injectStylesheet(join(sitemapDir, file))
     })
   }
+  // Agent discovery first (JSON companions, agent-data, api-catalog, skills, llms.txt index),
+  // then the Markdown copy of every page (export-markdown.mjs owns *.md and /index.md).
+  await generateAgentArtifacts({ root, outDir, activeNodeModules })
 
   // Markdown copy of every indexable page for AI assistants (/index.md, /pogrzeb-lodz.md, ...).
   const markdownResult = spawnSync(process.execPath, [join(root, 'scripts', 'export-markdown.mjs'), outDir, siteUrl], {
