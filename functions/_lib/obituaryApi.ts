@@ -18,7 +18,7 @@ export type ApiResult<T> = { kind: 'ok'; data: T } | { kind: 'gone' } | { kind: 
 
 async function get<T>(url: string, fetcher: typeof fetch): Promise<ApiResult<T>> {
   try {
-    const res = await fetcher(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(5000) })
+    const res = await fetcher(url, { headers: { accept: 'application/json', 'cache-control': 'no-cache' }, cache: 'no-store', signal: AbortSignal.timeout(5000) })
     if (res.status === 410) return { kind: 'gone' }
     if (res.status === 404) return { kind: 'missing' }
     if (!res.ok) return { kind: 'error' }
