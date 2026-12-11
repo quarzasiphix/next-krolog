@@ -245,7 +245,9 @@ export function renderDetail(v: ObituaryView): string {
     `<div class="ob-detail-actions" aria-label="Działania">` +
     (calendar ? `<a class="ob-action-card" href="${v.path}.ics" download data-ob-track="calendar">${actionIcon('calendar')}<span>Dodaj do kalendarza</span></a>` : '') +
     `<button type="button" class="ob-action-card" data-share data-ob-track="share">${actionIcon('share')}<span>Udostępnij nekrolog</span></button>` +
-    `<button type="button" class="ob-action-card" data-print data-ob-track="print">${actionIcon('print')}<span>Wydrukuj nekrolog</span></button>` +
+    (v.klepsydraImage ? `<a class="ob-action-card" href="${v.path}.klepsydra#print" target="_blank" rel="noopener" data-ob-track="print">${actionIcon('print')}<span>Wydrukuj nekrolog</span></a>` :
+      v.klepsydraUrl ? `<a class="ob-action-card" href="${esc(v.klepsydraUrl)}" target="_blank" rel="noopener" data-ob-track="print">${actionIcon('print')}<span>Wydrukuj nekrolog</span></a>` :
+      `<button type="button" class="ob-action-card" data-print data-ob-track="print">${actionIcon('print')}<span>Wydrukuj nekrolog</span></button>`) +
     (v.klepsydraUrl ? `<a class="ob-action-card" href="${v.klepsydraImage ? v.path + '.klepsydra' : esc(v.klepsydraUrl)}" target="_blank" rel="noopener" data-ob-track="klepsydra">${actionIcon('notice')}<span>Klepsydra</span></a>` : '') +
     `</div></section>` +
     (v.klepsydraImage ? `<section class="ob-kl-section" aria-labelledby="ob-kl-title"><h2 id="ob-kl-title">Klepsydra</h2><figure class="ob-kl">` +
@@ -275,7 +277,15 @@ img{display:block;width:100%;height:auto;background:white}#error{color:#f2efe8}
 @media print{html,body{background:white!important;margin:0!important;padding:0!important}main{max-width:none!important;margin:0!important;padding:10mm!important;width:${width}mm;height:${height}mm;display:flex;align-items:center;justify-content:center;break-inside:avoid}.toolbar,#error{display:none!important}img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body><main><div class="toolbar"><a href="${esc(v.path)}">← Wróć do nekrologu</a><button type="button" id="print" disabled>Drukuj klepsydrę</button></div><img id="notice" src="${esc(img.url)}" alt="Klepsydra: ${esc(v.name)}"><p id="error" hidden>Nie udało się wczytać klepsydry. Odśwież stronę.</p></main><script>
 const image=document.getElementById('notice'),button=document.getElementById('print'),error=document.getElementById('error');
-function ready(){button.disabled=!image.naturalWidth;error.hidden=!!image.naturalWidth}
+let autoPrinted=false;
+function ready(){
+  button.disabled=!image.naturalWidth;error.hidden=!!image.naturalWidth;
+  if(image.naturalWidth && location.hash==='#print' && !autoPrinted){
+    autoPrinted=true;
+    const print=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()));
+    if(image.decode)image.decode().then(print,print);else print();
+  }
+}
 image.addEventListener('load',ready);image.addEventListener('error',ready);if(image.complete)ready();
 button.addEventListener('click',()=>{if(image.naturalWidth)window.print()});
 </script></body></html>`
