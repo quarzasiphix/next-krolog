@@ -1,11 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { Menu, Phone, ChevronDown } from 'lucide-react'
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetTrigger } from '@/components/ui/sheet'
-import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from '@/components/ui/navigation-menu'
 import { primaryNavigation } from '@/lib/primary-navigation'
 import { BUSINESS_INFO } from '@/lib/constants'
 
@@ -18,6 +17,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(null)
   const [desktopValue, setDesktopValue] = useState('')
+  const desktopNav = useRef<HTMLElement>(null)
+  const activeTrigger = useRef<HTMLButtonElement | null>(null)
   const close = () => { setOpen(false); setExpanded(null) }
   useEffect(() => { setOpen(false); setExpanded(null); setDesktopValue('') }, [pathname])
   useEffect(() => {
@@ -26,6 +27,26 @@ export default function Navbar() {
     media.addEventListener('change', handle)
     return () => media.removeEventListener('change', handle)
   }, [])
+
+  // A single anchored disclosure panel; no detached shared viewport or hover animation.
+  useEffect(() => {
+    if (!desktopValue) return
+    const onOutside = (event: PointerEvent) => {
+      if (!desktopNav.current?.contains(event.target as Node)) setDesktopValue('')
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDesktopValue('')
+        activeTrigger.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', onOutside)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onOutside)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [desktopValue])
 
   const isCurrent = (href: string) => pathname === href || pathname?.startsWith(href + '/')
 
@@ -37,48 +58,55 @@ export default function Navbar() {
           <span className="block text-xs text-gray-300">Zakład pogrzebowy</span>
         </Link>
 
-        <NavigationMenu aria-label="Nawigacja główna" value={desktopValue} onValueChange={setDesktopValue} className="hidden xl:flex">
-          <NavigationMenuList className="gap-1">
-            {primaryNavigation.map(item => (
-              <NavigationMenuItem key={item.href}>
-                {item.groups ? (
-                  <>
-                    <NavigationMenuTrigger className="bg-transparent px-3 text-base text-white hover:bg-white/5 focus:bg-white/5">{item.label}</NavigationMenuTrigger>
-                    <NavigationMenuContent className="bg-[#111]">
-                      <div className="grid w-[350px] gap-4 p-4">
-                        {item.groups.map(group => (
-                          <div key={group.label}>
-                            <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-gray-400">{group.label}</p>
-                            <ul>
-                              {group.links.map(link => (
-                                <li key={link.href}>
-                                  <NavigationMenuLink asChild>
-                                    <Link href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined} onClick={() => setDesktopValue('')} className={'block rounded px-2 py-2 text-[15px] leading-snug text-gray-100 hover:bg-white/5 hover:text-primary ' + focus}>{link.label}</Link>
-                                  </NavigationMenuLink>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                    </NavigationMenuContent>
-                  </>
-                ) : (
-                  <NavigationMenuLink asChild>
-                    <Link href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined} className={'block rounded px-3 py-2 text-base font-medium hover:text-primary ' + (isCurrent(item.href) ? 'text-primary ' : 'text-white ') + focus}>{item.label}</Link>
-                  </NavigationMenuLink>
-                )}
-              </NavigationMenuItem>
-            ))}
-          </NavigationMenuList>
-        </NavigationMenu>
+        <nav ref={desktopNav} aria-label="Nawigacja główna" className="hidden items-center gap-1 xl:flex" onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDesktopValue('')
+        }}>
+          {primaryNavigation.map((item, index) => (
+            <div key={item.href} className="relative">
+              {item.groups ? (
+                <>
+                  <button type="button" aria-expanded={desktopValue === item.href} aria-controls={'desktop-nav-' + index}
+                    onClick={event => {
+                      activeTrigger.current = event.currentTarget
+                      setDesktopValue(desktopValue === item.href ? '' : item.href)
+                    }}
+                    className={'flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[15px] font-medium hover:bg-white/5 hover:text-primary ' + (desktopValue === item.href ? 'bg-white/5 text-primary ' : 'text-white ') + focus}>
+                    {item.label}<ChevronDown aria-hidden className={'h-4 w-4 transition-transform ' + (desktopValue === item.href ? 'rotate-180' : '')} />
+                  </button>
+                  <div id={'desktop-nav-' + index} hidden={desktopValue !== item.href}
+                    className="absolute left-1/2 top-full z-50 mt-2 w-[540px] -translate-x-1/2 rounded-lg border border-white/15 bg-[#141414] p-5 shadow-[0_16px_50px_rgba(0,0,0,0.65)]">
+                    <div className="grid grid-cols-2 gap-5">
+                      {item.groups.map((group, groupIndex) => (
+                        <div key={group.label} className={groupIndex ? 'border-l border-white/10 pl-5' : ''}>
+                          <p className="mb-2 px-2 text-xs font-semibold tracking-wide text-primary">{group.label}</p>
+                          <ul className="space-y-0.5">
+                            {group.links.map(link => (
+                              <li key={link.href}>
+                                <Link href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined} onClick={() => setDesktopValue('')}
+                                  className={'block rounded-md px-2 py-2.5 text-[15px] leading-snug text-gray-200 hover:bg-white/[0.07] hover:text-white ' + focus}>
+                                  {link.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <Link href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined} onClick={() => setDesktopValue('')} className={'flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-[15px] font-medium hover:text-primary ' + (isCurrent(item.href) ? 'text-primary ' : 'text-white ') + focus}>{item.label}</Link>
+              )}
+            </div>
+          ))}
+        </nav>
 
         <div className="ml-auto hidden shrink-0 xl:block">
           <p className="text-xs text-gray-400">Pomoc całodobowa</p>
           <a href={primaryTel} data-phone-location="navbar_desktop_primary" className={'flex items-center gap-2 rounded text-lg font-semibold text-primary ' + focus}><Phone className="h-4 w-4" aria-hidden />602 274 661</a>
         </div>
 
-        <a href={primaryTel} data-phone-location="navbar_mobile_header" aria-label="Zadzwoń 24/7: 602 274 661" className={'ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md bg-primary px-2.5 text-sm font-semibold text-black xl:hidden ' + focus}>
+        <a href={primaryTel} data-phone-location="navbar_mobile_header" aria-label="Zadzwoń 24/7: 602 274 661" className={'ml-auto hidden min-h-11 shrink-0 items-center gap-1.5 rounded-md bg-primary px-2.5 text-sm font-semibold text-black md:inline-flex xl:hidden ' + focus}>
           <Phone className="h-4 w-4" aria-hidden /> Zadzwoń
         </a>
         <Sheet open={open} onOpenChange={value => { setOpen(value); if (!value) setExpanded(null) }}>
