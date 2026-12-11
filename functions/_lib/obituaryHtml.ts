@@ -74,6 +74,21 @@ export const STYLE = `<style>
 .ob-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.5rem 0 0}
 .ob-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.5rem 1rem;border:1px solid #4a463e;border-radius:6px;background:var(--ob-surface);color:var(--ob-fg);font:inherit;font-size:1rem;text-decoration:none;cursor:pointer}
 .ob-btn:hover{border-color:var(--ob-accent)}
+.ob-detail-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem;margin-top:1.5rem}
+.ob-action-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;min-height:84px;padding:.7rem .45rem;border:1px solid #4a463e;border-radius:8px;background:var(--ob-surface);color:var(--ob-fg);font:inherit;font-size:.95rem;font-weight:600;line-height:1.35;text-align:center;text-decoration:none;cursor:pointer}
+.ob-action-card:hover{border-color:var(--ob-accent);background:#201e1a}
+.ob-action-card svg,.ob-search-summary svg{width:24px;height:24px;color:var(--ob-accent);flex:none}
+.ob-kl a{display:block}
+.ob-kl a:focus-visible{outline-offset:4px}
+.ob-search-toggle{margin:0 0 .75rem}
+.ob-search-summary{display:flex;align-items:center;gap:.6rem;min-height:44px;width:fit-content;padding:.45rem .8rem;border:1px solid #4a463e;border-radius:6px;cursor:pointer;list-style:none;font-weight:600}
+.ob-search-summary::-webkit-details-marker{display:none}
+.ob-search-summary:focus-visible{outline:3px solid var(--ob-accent);outline-offset:2px}
+.ob-search-summary .ob-chevron{width:16px;height:16px}
+.ob-search-toggle[open] .ob-chevron{transform:rotate(180deg)}
+.ob-search-toggle[open] .ob-filters{margin-top:.65rem}
+@media(max-width:600px){.ob-detail-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .ob-btn-primary{background:var(--ob-accent);border-color:var(--ob-accent);color:#171410!important;font-weight:600}
 .ob-kl{margin:0}
 .ob-kl img{display:block;width:100%;height:auto;max-width:42rem;border-radius:4px;background:#f4f0e7}
@@ -108,10 +123,20 @@ export const STYLE = `<style>
 .ob-empty{border:1px dashed #4a463e;border-radius:6px;padding:1rem;color:var(--ob-muted)}
 .ob-pager{display:flex;justify-content:space-between;gap:1rem;margin-top:1.25rem}
 @media(max-width:720px){.ob-filters{grid-template-columns:1fr}.ob-head{flex-direction:column;align-items:flex-start}.ob-item a{padding:.85rem}}
-@media print{body{background:#fff!important;color:#000!important}header,footer,nav,.ob-actions,.ob-back,.ob-related,.ob-stage-links,[data-phone-location="sticky_mobile_bar"],.ob-mapbox iframe{display:none!important}[data-obituary-slot]{background:#fff!important}.ob,.ob-hub{color:#000;--ob-muted:#333;--ob-line:#bbb}.ob-text{background:#fff;border:1px solid #bbb}.ob-stage h3{color:#000}}
+@media print{body{background:#fff!important;color:#000!important}body header:not(.ob-head),footer,nav,.ob-actions,.ob-detail-actions,.ob-back,.ob-related,.ob-stage-links,[data-phone-location="sticky_mobile_bar"],.ob-mapbox iframe{display:none!important}[data-obituary-slot]{background:#fff!important}.ob,.ob-hub{color:#000;--ob-muted:#333;--ob-line:#bbb}.ob-text{background:#fff;border:1px solid #bbb}.ob-stage h3{color:#000}}
 </style>`
 
 // ─── Detail ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const actionIcons = {
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v5m-2.5-2.5h5"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4m-6.6 7 6.6 4"/>',
+  print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM17 12h1"/>',
+  notice: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8v8m-3-5h6m3-2h4m-4 4h4m-4 3h4"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+} as const
+const actionIcon = (key: keyof typeof actionIcons, css = '') => '<svg class="' + css + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + actionIcons[key] + '</svg>'
 
 const mapHref = (q: string) => `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(q)}`
 
@@ -189,20 +214,43 @@ export function renderDetail(v: ObituaryView): string {
     (v.stages.length ? `<ol class="ob-stages">${v.stages.map((s) => stageHtml(s, s === mapped)).join('')}</ol>` : '<p class="ob-note">Rodzina nie podała jeszcze szczegółów uroczystości.</p>') +
     (mapped ? mapHtml(mapped) : '') +
     (v.extra ? `<p class="ob-extra">${esc(v.extra)}</p>` : '') +
-    `<div class="ob-actions">` +
-    (calendar ? `<a class="ob-btn ob-btn-primary" href="${v.path}.ics" download data-ob-track="calendar">Dodaj do kalendarza</a>` : '') +
-    `<button type="button" class="ob-btn" data-share data-ob-track="share">Udostępnij nekrolog</button>` +
-    `<button type="button" class="ob-btn" data-print data-ob-track="print">Wydrukuj nekrolog</button>` +
-    (v.klepsydraUrl ? `<a class="ob-btn" href="${v.klepsydraImage ? '#ob-kl-title' : esc(v.klepsydraUrl)}"${v.klepsydraImage ? '' : ' target="_blank" rel="noopener"'} data-ob-track="klepsydra">Zobacz klepsydrę</a>` : '') +
+    `<div class="ob-detail-actions" aria-label="Działania">` +
+    (calendar ? `<a class="ob-action-card" href="${v.path}.ics" download data-ob-track="calendar">${actionIcon('calendar')}<span>Dodaj do kalendarza</span></a>` : '') +
+    `<button type="button" class="ob-action-card" data-share data-ob-track="share">${actionIcon('share')}<span>Udostępnij nekrolog</span></button>` +
+    `<button type="button" class="ob-action-card" data-print data-ob-track="print">${actionIcon('print')}<span>Wydrukuj nekrolog</span></button>` +
+    (v.klepsydraUrl ? `<a class="ob-action-card" href="${v.klepsydraImage ? v.path + '.klepsydra' : esc(v.klepsydraUrl)}" target="_blank" rel="noopener" data-ob-track="klepsydra">${actionIcon('notice')}<span>Klepsydra</span></a>` : '') +
     `</div></section>` +
     (v.klepsydraImage ? `<section aria-labelledby="ob-kl-title"><h2 id="ob-kl-title">Klepsydra</h2><figure class="ob-kl">` +
-      `<a href="${esc(v.klepsydraImage.url)}" target="_blank" rel="noopener" data-ob-track="klepsydra">` +
+      `<a href="${v.path}.klepsydra" target="_blank" rel="noopener" data-ob-track="klepsydra">` +
       `<img src="${esc(v.klepsydraImage.url)}" alt="Klepsydra: ${esc(v.name)}" loading="lazy" decoding="async"${v.klepsydraImage.width && v.klepsydraImage.height ? ` width="${v.klepsydraImage.width}" height="${v.klepsydraImage.height}"` : ''}></a>` +
-      `<figcaption>Klepsydra przygotowana przez zakład pogrzebowy. Treść nekrologu i informacje o pogrzebie są powyżej także jako tekst.</figcaption></figure></section>` : '') +
+      `<figcaption>Klepsydra przygotowana przez zakład pogrzebowy. <a class="ob-back" href="${v.path}.klepsydra" target="_blank" rel="noopener" data-ob-track="klepsydra">Otwórz i wydrukuj klepsydrę</a></figcaption></figure></section>` : '') +
     `<footer class="ob-meta">` +
     (v.organizer ? `<p>Nekrolog opublikował ${esc(v.organizer.name)}${v.organizer.phone ? `, tel. <a href="tel:${esc(v.organizer.phone.replace(/[^+\d]/g, ''))}">${esc(v.organizer.phone)}</a>` : ''}. Pod tym numerem rodzina może poprosić o poprawkę lub usunięcie nekrologu.</p>` : '') +
     (v.publishedAt ? `<p>Opublikowano <time datetime="${esc(v.publishedAt)}">${esc(plDate(v.publishedAt))}</time>${v.corrected && v.updatedAt ? `, zaktualizowano <time datetime="${esc(v.updatedAt)}">${esc(plDate(v.updatedAt))}</time>` : ''}.</p>` : '') +
     `<ul class="ob-related">${related}</ul></footer></article>`
+}
+
+/** Standalone notice viewer: no navigation chrome or raw API page. The image is the only printed content. */
+export function renderNoticePrint(v: ObituaryView): string {
+  const img = v.klepsydraImage
+  if (!img) return ''
+  const portrait = !!(img.width && img.height && img.height > img.width)
+  const orientation = portrait ? 'portrait' : 'landscape'
+  const width = portrait ? 210 : 297
+  const height = portrait ? 296 : 209
+  return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Klepsydra – ${esc(v.name)}</title><style>
+*{box-sizing:border-box}body{margin:0;background:#171614;color:#f2efe8;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.toolbar a,.toolbar button{font:inherit;color:inherit;padding:10px 16px;border:1px solid #777;border-radius:6px;background:transparent;cursor:pointer;text-decoration:none}.toolbar button{background:#dcc58f;color:#171410;font-weight:600}.toolbar button:disabled{opacity:.5;cursor:default}
+img{display:block;width:100%;height:auto;background:white}#error{color:#f2efe8}
+@page{size:A4 ${orientation};margin:0}
+@media print{html,body{background:white!important;margin:0!important;padding:0!important}main{max-width:none!important;margin:0!important;padding:10mm!important;width:${width}mm;height:${height}mm;display:flex;align-items:center;justify-content:center;break-inside:avoid}.toolbar,#error{display:none!important}img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body><main><div class="toolbar"><a href="${esc(v.path)}">← Wróć do nekrologu</a><button type="button" id="print" disabled>Drukuj klepsydrę</button></div><img id="notice" src="${esc(img.url)}" alt="Klepsydra: ${esc(v.name)}"><p id="error" hidden>Nie udało się wczytać klepsydry. Odśwież stronę.</p></main><script>
+const image=document.getElementById('notice'),button=document.getElementById('print'),error=document.getElementById('error');
+function ready(){button.disabled=!image.naturalWidth;error.hidden=!!image.naturalWidth}
+image.addEventListener('load',ready);image.addEventListener('error',ready);if(image.complete)ready();
+button.addEventListener('click',()=>{if(image.naturalWidth)window.print()});
+</script></body></html>`
 }
 
 type Head = { title: string; description: string; canonical: string; robots: string; extra: string }
@@ -316,7 +364,8 @@ export function renderHub(p: { filters: HubFilters; upcoming: ListView[]; latest
   const f = p.filters
   const counts = { dzis: p.upcoming.filter((i) => i.funeralDate === p.today).length, jutro: p.upcoming.filter((i) => i.funeralDate === dayInPoland(1, new Date(`${p.today}T12:00:00Z`))).length }
   const quick = `<p class="ob-quick"><a href="${BASE_PATH}?dzien=dzis">Pogrzeby dziś${p.results ? '' : ` (${counts.dzis})`}</a><a href="${BASE_PATH}?dzien=jutro">Pogrzeby jutro${p.results ? '' : ` (${counts.jutro})`}</a><a href="${BASE_PATH}/archiwum">Archiwum nekrologów</a></p>`
-  const head = filterForm(f) + quick
+  const searchOpen = Boolean(p.results || f.q || f.dzien || f.cmentarz)
+  const head = `<details class="ob-search-toggle"${searchOpen ? ' open' : ''}><summary class="ob-search-summary">${actionIcon('search')}<span>Szukaj nekrologu</span>${actionIcon('chevron', 'ob-chevron')}</summary>${filterForm(f)}</details>` + quick
   if (p.unavailable) return `${STYLE}<div class="ob-hub" data-ob-page="hub">${head}<div class="ob-section">${UNAVAILABLE}</div></div>`
   if (p.results) {
     const what = [f.q ? `„${esc(f.q)}”` : null, f.dzien ? esc(DAY_LABEL[f.dzien].toLowerCase()) : null, f.cmentarz ? esc(cemeteryOptions().find((c) => c.slug === f.cmentarz)?.label ?? '') : null].filter(Boolean).join(', ')

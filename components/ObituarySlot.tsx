@@ -120,7 +120,9 @@ export default function ObituarySlot({ name, className }: { name: SlotName; clas
       if (navigator.share) await navigator.share({ title: document.title, url: window.location.href })
       else if (navigator.clipboard) {
         await navigator.clipboard.writeText(window.location.href)
-        share.textContent = 'Skopiowano link'
+        const label = share.querySelector('span')
+        if (label) label.textContent = 'Skopiowano link'
+        else share.textContent = 'Skopiowano link'
       }
     } catch {
       /* share sheet closed or clipboard unavailable */
