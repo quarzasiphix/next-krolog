@@ -205,3 +205,38 @@ test('live search preserves the query; outage returns a 503 without stale entrie
   assert.ok(body.html.includes('chwilowo niedostępna'))
   assert.ok(!body.html.includes('Testowy Fikcyjny'))
 })
+
+test('detail hydration seed contains exactly the rendered obituary and cannot close its script', async () => {
+  const s = setup({ '/nekrolog-lodz/': { status: 200, body: { data: OB } } })
+  const path = '/nekrologi-lodz/' + OB.slug
+  const res = await detail(s.ctx('https://nekrolog-lodz.com' + path, { slug: OB.slug }))
+  const html = await res.text()
+  const match = html.match(/<script>window\.__NEKROLOG_DETAIL__=([\s\S]*?);<\/script>/)
+  assert.ok(match, 'bootstrap runs before hydration')
+  const seed = JSON.parse(match[1])
+  assert.equal(seed.path, path)
+  assert.equal(seed.html, renderDetail(OB))
+  assert.equal(seed.title, detailHead(OB).title)
+  assert.ok(!match[1].includes('<'), 'literal less-than never enters script JSON')
+  assert.ok(html.includes('data-obituary-slot="detail">' + seed.html))
+})
+
+test('detail live refresh returns the same markup and removes withdrawn or missing notices', async () => {
+  const path = '/nekrologi-lodz/' + OB.slug
+  const url = 'https://nekrolog-lodz.com' + path + '?live=1'
+  for (const status of [200, 410, 404, 503]) {
+    const s = setup({ '/nekrolog-lodz/': { status, body: status === 200 ? { data: OB } : {} } })
+    const res = await detail(s.ctx(url, { slug: OB.slug }))
+    assert.equal(res.status, status)
+    assert.equal(res.headers.get('cache-control'), 'no-store')
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex')
+    const body = await res.json()
+    assert.equal(body.path, path)
+    assert.equal(s.calls.length, 1)
+    if (status === 200) assert.equal(body.html, renderDetail(OB))
+    else {
+      assert.ok(!body.html.includes('Testowy'))
+      assert.equal(body.robots, 'noindex, follow')
+    }
+  }
+})
