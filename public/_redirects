@@ -279,10 +279,6 @@
 /pl/trasy/transport-zwlok-z-sztokholm-do-polski/ /uslugi/sprowadzenie-zwlok-ze-skandynawii 301
 
 
-# Legacy obituary board URL used by the initial KsięgaI channel configuration.
-/nekrologi /nekrologi-lodz 301
-/nekrologi/ /nekrologi-lodz 301
-
 # Splat rules: keep LAST (see header).
 /nekrologi/* /nekrologi-lodz/:splat 301
 /tag/* /poradnik 301
