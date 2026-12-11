@@ -169,7 +169,7 @@ ${mapQuery ? `<a class="ob-btn" href="https://www.google.com/maps/search/?api=1&
 </article>
 ${o.business.name ? `<p class="ob-attr">Nekrolog opublikował ${esc(o.business.name)}${o.business.phone ? `, tel. <a href="tel:${esc(o.business.phone.replace(/[^+\d]/g, ''))}">${esc(o.business.phone)}</a>` : ''}. Pod tym numerem rodzina może poprosić o zmianę lub usunięcie nekrologu.</p>` : ''}
 </div>
-<script>(function(){var b=document.querySelector('[data-share]');if(!b)return;b.addEventListener('click',function(){var u=location.href;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(u);b.textContent='Skopiowano link'}})})();</script>`
+`
 }
 
 /** <head> additions for a detail page. */
@@ -263,4 +263,17 @@ export function injectPage(shell: string, p: { slot: string; html: string; head?
       )
   }
   return out
+}
+
+/** Pass the same escaped HTML to React that was inserted into the static shell.
+ * The inline bootstrap runs before the Next hydration scripts. JSON values cannot
+ * terminate its script element, even if an obituary contains arbitrary text.
+ */
+export function seedDetail(page: string, seed: { path: string; html: string; title: string; description: string; canonical: string; robots: string }): string {
+  const json = JSON.stringify(seed).replace(/</g, '\\u003c')
+  return page.replace(/<head(?:\s[^>]*)?>/i, (head) => head + '<script>window.__NEKROLOG_DETAIL__=' + json + ';</script>')
+}
+
+export function renderMissing(): string {
+  return `${STYLE}<div class="ob"><article class="ob-card"><h1 class="ob-name">Nie znaleziono nekrologu</h1><p class="ob-note">Ten nekrolog nie jest dostępny.</p><div class="ob-actions"><a class="ob-btn" href="${BASE_PATH}">Wszystkie nekrologi</a></div></article></div>`
 }
