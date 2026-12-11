@@ -2,7 +2,7 @@
 // Run: npm run test:functions
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { esc, injectPage, renderDetail, detailHead, pathFor, plDayDate, renderHub } from '../../functions/_lib/obituaryHtml.ts'
+import { esc, injectPage, renderDetail, detailHead, pathFor, plDayDate, renderHub, renderHomeObituaries } from '../../functions/_lib/obituaryHtml.ts'
 import { toView, toListView, zonedDateTime, warsawOffset } from '../../functions/_lib/obituaryModel.ts'
 import { obituaryIcs, obituaryJson, obituaryJsonLd, obituaryMarkdown, mdText } from '../../functions/_lib/obituaryData.ts'
 import { matchCemetery, fold } from '../../functions/_lib/cemeteryMatch.ts'
@@ -525,4 +525,25 @@ test('klepsydra as the KsięgaI API sends it (SVG redrawn from the saved layout)
   const html = renderDetail(v)
   assert.ok(html.includes(`<img src="${url}"`) || html.includes(`src="${url}"`))
   assert.ok(html.includes('width="1188"') && html.includes('height="840"'))
+})
+
+test('homepage: upcoming and latest are separate, ordered, limited and safely escaped', () => {
+  const first = toListView(ITEM)
+  const second = toListView(ITEM2)
+  const cancelled = { ...first, name: 'Odwołany test', status: 'cancelled' as const }
+  const old = { ...first, name: 'Dawny pogrzeb', funeralDate: '2026-12-01' }
+  const unknown = { ...first, name: 'Bez terminu', funeralDate: null }
+  const text = renderHomeObituaries({ upcoming: [second, old, cancelled, unknown, first], latest: [{ ...second, publishedAt: '2026-12-11T12:00:00Z' }, first], today: '2026-12-14', unavailable: false, missing: false })
+  assert.ok(text.includes('Nadchodzące pogrzeby') && text.includes('Najnowsze nekrologi'))
+  const upcoming = text.slice(0, text.indexOf('Najnowsze nekrologi'))
+  assert.ok(upcoming.indexOf(first.name) < upcoming.indexOf(second.name))
+  assert.ok(!upcoming.includes('Odwołany test') && !upcoming.includes('Dawny pogrzeb') && !upcoming.includes('Bez terminu'))
+  assert.equal((text.match(/Testowy Fikcyjny/g) ?? []).length, 2)
+  assert.ok(text.includes('action="/nekrologi-lodz"') && text.includes('name="q"'))
+  assert.ok(injectPage('<div data-obituary-slot="home"></div>', { slot: 'home', html: text }).includes(first.name))
+})
+test('homepage: API outage is not represented as an empty schedule', () => {
+  const text = renderHomeObituaries({ upcoming: [], latest: [], today: '2026-12-14', unavailable: true, missing: false })
+  assert.ok(text.includes('chwilowo niedostępna'))
+  assert.ok(!text.includes('Nie ma obecnie zaplanowanych'))
 })

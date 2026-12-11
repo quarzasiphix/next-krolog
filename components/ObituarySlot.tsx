@@ -15,7 +15,7 @@ import { usePostHog } from 'posthog-js/react'
 // - Buttons in the HTML (share, print) and analytics use one delegated click handler: inline scripts would not run
 //   after a client render. Analytics carry the action only: no names, slugs or search text.
 
-type SlotName = 'hub' | 'detail' | 'cemetery'
+type SlotName = 'hub' | 'detail' | 'cemetery' | 'home'
 
 const selector = (name: SlotName) => `[data-obituary-slot="${name}"]`
 

@@ -337,6 +337,37 @@ export function renderHub(p: { filters: HubFilters; upcoming: ListView[]; latest
     `</div>`
 }
 
+
+/** Compact homepage directory, using only the public obituary feed. Keep today's ceremonies visible all day. */
+export function renderHomeObituaries(p: { upcoming: ListView[]; latest: ListView[]; unavailable: boolean; missing: boolean; today: string }): string {
+  const upcoming = p.upcoming.filter(i => i.status === 'scheduled' && i.funeralDate && i.funeralDate >= p.today)
+    .sort((a, b) => (a.funeralDate ?? '').localeCompare(b.funeralDate ?? '') || (a.funeralTime ?? '99:99').localeCompare(b.funeralTime ?? '99:99')).slice(0, 6)
+  const latest = [...p.latest].sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')).slice(0, 5)
+  const unavailable = p.unavailable || p.missing
+  const homeStyle = `<style>
+.ob-home{max-width:72rem;padding:1.25rem 1.25rem 1.75rem;margin:auto}
+.ob-home .ob-section{margin:0 0 1rem;padding:1.25rem;background:#171614;border:1px solid #302d27;border-radius:8px}
+.ob-home .ob-section:last-child{margin-bottom:0}
+.ob-home .ob-section h2{font-family:var(--font-playfair),Georgia,serif;font-weight:400;font-size:clamp(1.5rem,3vw,2rem);line-height:1.25}
+.ob-home .ob-list{background:#1b1a16}
+.ob-home #home-upcoming+.ob-note+.ob-day+.ob-list{border-color:#bba16c}
+.ob-home .ob-item a{padding:.75rem 1rem}
+.ob-home .ob-item a:hover{background:#26231d}
+.ob-home .ob-search{display:flex;gap:.5rem;align-items:end;margin:1rem 0}
+.ob-home .ob-search .ob-field{flex:1}
+.ob-home .ob-links{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;margin:.75rem 0 0}
+@media(min-width:640px){.ob-home{padding-left:2rem;padding-right:2rem}}
+@media(max-width:480px){.ob-home .ob-section{padding:1rem}.ob-home .ob-search{flex-direction:column;align-items:stretch}}
+</style>`
+  return STYLE + homeStyle + `<div class="ob-hub ob-home" id="nekrologi" data-ob-page="home"><section class="ob-section" aria-labelledby="home-upcoming"><h2 id="home-upcoming">Nadchodzące pogrzeby</h2><p class="ob-note">Uroczystości od dziś, według daty pogrzebu.</p>` +
+    (upcoming.length ? byDay(upcoming, p.today) : unavailable ? UNAVAILABLE : '<p class="ob-empty">Nie ma obecnie zaplanowanych pogrzebów z opublikowanym nekrologiem.</p>') +
+    `<div class="ob-links"><a class="ob-back" href="${BASE_PATH}">Zobacz wszystkie nadchodzące pogrzeby →</a></div></section>` +
+    `<section class="ob-section" aria-labelledby="home-latest"><h2 id="home-latest">Najnowsze nekrologi</h2><p class="ob-note">Ostatnio opublikowane zawiadomienia o śmierci.</p>` +
+    `<form class="ob-search" method="get" action="${BASE_PATH}" role="search" aria-label="Szukaj nekrologu"><div class="ob-field"><label for="obituary-search">Imię lub nazwisko</label><input id="obituary-search" name="q" type="search" required minlength="2" maxlength="60" placeholder="Wpisz imię lub nazwisko"></div><button class="ob-btn ob-btn-primary" type="submit">Szukaj nekrologu</button></form>` +
+    (latest.length ? list(latest) : unavailable ? '<p class="ob-note" role="status">Najnowsze nekrologi są chwilowo niedostępne.</p>' : '<p class="ob-note">Nie ma jeszcze opublikowanych nekrologów.</p>') +
+    `<div class="ob-links"><a class="ob-back" href="${BASE_PATH}">Zobacz wszystkie nekrologi →</a><a class="ob-back" href="${BASE_PATH}/archiwum">Archiwum nekrologów</a><a class="ob-back" href="/klepsydra">Stwórz klepsydrę online</a></div></section></div>`
+}
+
 /** /nekrologi-lodz/archiwum: every published obituary, newest first, with crawlable pages. */
 export function renderArchive(p: { items: ListView[]; page: number; hasNext: boolean }): string {
   const href = (n: number) => (n <= 1 ? `${BASE_PATH}/archiwum` : `${BASE_PATH}/archiwum?strona=${n}`)

@@ -1,9 +1,22 @@
 {
   "version": 1,
-  "include": ["/nekrologi-lodz", "/nekrologi-lodz.md", "/nekrologi-lodz.json", "/nekrologi-lodz/*", "/cmentarze-lodz/*", "/sitemap-nekrologi.xml"],
+  "include": [
+    "/",
+    "/nekrologi-lodz",
+    "/nekrologi-lodz.md",
+    "/nekrologi-lodz.json",
+    "/nekrologi-lodz/*",
+    "/cmentarze-lodz/*",
+    "/sitemap-nekrologi.xml"
+  ],
   "exclude": [
-    "/cmentarze-lodz/urzad-stanu-cywilnego-lodz", "/cmentarze-lodz/urzad-stanu-cywilnego-lodz/",
-    "/cmentarze-lodz/szczecinska", "/cmentarze-lodz/szczecinska/", "/cmentarze-lodz/sw-rocha", "/cmentarze-lodz/ogrodowa",
-    "/cmentarze-lodz/sw-antoniego", "/cmentarze-lodz/sw-wojciecha"
+    "/cmentarze-lodz/urzad-stanu-cywilnego-lodz",
+    "/cmentarze-lodz/urzad-stanu-cywilnego-lodz/",
+    "/cmentarze-lodz/szczecinska",
+    "/cmentarze-lodz/szczecinska/",
+    "/cmentarze-lodz/sw-rocha",
+    "/cmentarze-lodz/ogrodowa",
+    "/cmentarze-lodz/sw-antoniego",
+    "/cmentarze-lodz/sw-wojciecha"
   ]
 }

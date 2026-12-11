@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { ArrowRight, BookOpen, Flower2, MapPin, Phone, Search, Truck, Star } from 'lucide-react'
+import { ArrowRight, BookOpen, Flower2, MapPin, Phone, Truck, Star } from 'lucide-react'
 import { BUSINESS_INFO } from '@/lib/constants'
 import { RATING } from '@/lib/reputation'
-import { IMAGES } from '@/assets/images'
+import ObituarySlot from '@/components/ObituarySlot'
 
 const phone = 'tel:' + BUSINESS_INFO.phone.replace(/\s/g, '')
 const transportPhone = 'tel:' + BUSINESS_INFO.secondaryPhone.replace(/\s/g, '')
@@ -22,9 +22,8 @@ export default function HomePageClient() {
   return (
     <div className="relative bg-black">
       <section id="home" className="relative isolate overflow-hidden pt-20">
-        <div aria-hidden className="absolute inset-0 -z-20 bg-cover bg-center" style={{ backgroundImage: `url(${IMAGES.church})` }} />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/90 to-black/55" />
-        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 md:py-24 lg:py-28">
+        
+        <div className="mx-auto max-w-6xl px-5 py-9 sm:px-8 md:py-12 lg:py-16">
           <div className="max-w-3xl">
             <p className="mb-4 text-sm font-medium tracking-wide text-primary">Rodzinny zakład pogrzebowy od {BUSINESS_INFO.foundedYear} roku</p>
             <h1 className="font-playfair text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">Nekrolog Łódź – zakład pogrzebowy w Łodzi</h1>
@@ -37,6 +36,8 @@ export default function HomePageClient() {
           </div>
         </div>
       </section>
+
+      <ObituarySlot name="home" className="relative bg-[#10100f]" />
 
       <section id="services" className="scroll-mt-24 border-y border-white/10 bg-[#0b0b0b]">
         <div className={section}>
@@ -73,20 +74,13 @@ export default function HomePageClient() {
         </div>
       </section>
 
-      <section id="nekrologi" className="scroll-mt-24 border-y border-white/10 bg-[#0b0b0b]">
+      <section className="border-y border-white/10 bg-[#0b0b0b]">
         <div className={section}>
-          <h2 className={heading}>Nekrologi w Łodzi</h2>
-          <p className="mt-3 max-w-2xl text-base text-gray-300">Znajdź ogłoszenie pogrzebowe lub przygotuj zawiadomienie o uroczystości.</p>
-          <form action="/nekrologi-lodz" method="get" className="mt-6 max-w-2xl">
-            <label htmlFor="obituary-search" className="mb-2 block text-sm font-medium text-gray-200">Imię lub nazwisko zmarłego</label>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <input id="obituary-search" name="q" type="search" required placeholder="Wpisz imię lub nazwisko" className="min-h-12 min-w-0 flex-1 rounded-md border border-white/20 bg-black px-4 text-base text-white placeholder:text-gray-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />
-              <button type="submit" className={primaryButton}><Search className="h-5 w-5" aria-hidden /> Szukaj nekrologu</button>
-            </div>
-          </form>
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
-            <Link href="/nekrologi-lodz" className={linkStyle}>Zobacz nekrologi <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-            <Link href="/klepsydra" className={linkStyle}>Stwórz klepsydrę online <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <h2 className={heading}>Ile kosztuje pogrzeb w Łodzi?</h2>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300">Koszt zależy od rodzaju pochówku, wybranych usług oraz opłat cmentarnych. Każdy pogrzeb wyceniamy indywidualnie.</p>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+            <Link href="/pogrzeb-lodz" className={linkStyle}>Orientacyjne koszty i organizacja pogrzebu <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            <Link href="/asortyment" className={linkStyle}>Trumny, urny i kwiaty <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
         </div>
       </section>
