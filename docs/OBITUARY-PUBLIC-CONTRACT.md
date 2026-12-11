@@ -139,10 +139,21 @@ When the API sends `schedule[]` (planned v1.1, §8), its stages are used as they
 
 ## 6. Cemeteries
 
-An obituary links to `/cmentarze-lodz/<slug>` when:
-1. the API sends `burial.cemetery_slug` (planned v1.1, from the KsięgaI cemetery directory), or
-2. the published cemetery name contains words that identify exactly one cemetery page
-   (`functions/_lib/cemeteryMatch.ts`). Ambiguous or unknown names stay unlinked.
+An obituary links to the right `/cmentarze-lodz/<slug>` page, in this order:
+1. `burial.cemetery_entity` from the API: the KsięgaI cemetery directory entry the funeral case uses
+   (KsięgaI migration `20261211113000_funeral_obituary_cemetery_entity`). Its `alternate_slugs` hold this site's page
+   slug (`lodz-doly` → `doly`); `functions/_lib/cemeteryMatch.ts` also maps the directory slugs. KsięgaI sends the
+   entry only while the published cemetery text still names it, so an edited text never shows a wrong page or map.
+2. `burial.cemetery_slug` (a page slug), if sent.
+3. Words in the published cemetery name that identify exactly one page. Ambiguous or unknown names stay unlinked.
+
+The cemetery name in "Informacje o pogrzebie" links to that page. Below the stages, one embedded OpenStreetMap shows
+the burial cemetery (else the first place with a known position): coordinates from the directory entry, else from
+`lib/cemeteries.ts`. It loads only when scrolled to (`loading="lazy"`, no key, no cookies) and is hidden in print.
+Under it: "Wyznacz trasę" (Google Maps directions to the coordinates, or to name + address when the position is
+approximate, which the caption says) and the cemetery page. A directory cemetery without a page here still gets the
+map and address, with no page link. The JSON copy gives each stage `geo {latitude, longitude, approximate}`;
+JSON-LD adds `GeoCoordinates` for exact positions only.
 
 Cemetery pages show "Pogrzeby: <cemetery>" only when at least one published obituary links to them; there are no
 generated cemetery pages without content. The directory's cemetery filter uses the same link.
@@ -167,7 +178,7 @@ Directory and archive: `CollectionPage` with an `ItemList` of the listed obituar
 |---|---|
 | `schedule[]` `{kind, label, date, time, place, address, cemetery_slug, status}` | several stages with their own date, time and place |
 | `ceremony.status`, `ceremony.note` | postponed / cancelled notice in every format and in JSON-LD `eventStatus` |
-| `burial.cemetery_slug` (or cemetery id + slug from the cemetery directory) | stable cemetery link instead of name matching |
+| `burial.cemetery_entity` / `ceremony.cemetery_entity` (written: KsięgaI `20261211113000`, not applied yet) | the right cemetery page and the map, instead of name matching |
 | `photo {url, width, height, alt}` (https, resized) | photo on the page, in lists, `og:image`, JSON-LD `image` |
 | `klepsydra {url, width, height}` (https) | the klepsydra generated in KsięgaI, shown on the obituary page as a lazy-loaded image under the funeral information (a PDF is only linked, never loaded automatically) |
 | list filter `cemetery=<slug>` | the cemetery filter without the current 50-entry window |

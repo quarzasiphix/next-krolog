@@ -28,6 +28,7 @@ const stageJson = (s: Stage) => ({
   place: s.place,
   address: s.address,
   cemetery: s.cemetery ? { slug: s.cemetery.slug, name: s.cemetery.name, url: `${SITE}${s.cemetery.path}` } : null,
+  geo: s.geo ? { latitude: s.geo.lat, longitude: s.geo.lng, approximate: s.geo.approximate } : null,
   status: s.status,
 })
 
@@ -149,7 +150,9 @@ export function listMarkdown(p: { title: string; intro: string; sections: Array<
 const EVENT_STATUS = { scheduled: 'https://schema.org/EventScheduled', postponed: 'https://schema.org/EventPostponed', cancelled: 'https://schema.org/EventCancelled' } as const
 
 function placeLd(s: Stage) {
-  if (s.cemetery) return { '@type': ['Place', 'Cemetery'], '@id': `${SITE}${s.cemetery.path}#cemetery`, name: s.cemetery.name, address: s.cemetery.address, url: `${SITE}${s.cemetery.path}` }
+  const geo = s.geo && !s.geo.approximate ? { geo: { '@type': 'GeoCoordinates', latitude: s.geo.lat, longitude: s.geo.lng } } : {}
+  if (s.cemetery) return { '@type': ['Place', 'Cemetery'], '@id': `${SITE}${s.cemetery.path}#cemetery`, name: s.cemetery.name, address: s.cemetery.address, url: `${SITE}${s.cemetery.path}`, ...geo }
+  if (s.geo) return { '@type': ['Place', 'Cemetery'], name: s.geo.name, ...(s.geo.address ? { address: s.geo.address } : {}), ...geo }
   return { '@type': 'Place', name: s.place ?? s.address, ...(s.address ? { address: s.address } : {}) }
 }
 

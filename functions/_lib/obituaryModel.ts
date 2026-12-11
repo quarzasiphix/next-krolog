@@ -1,7 +1,7 @@
 // One public obituary, prepared once and rendered four ways (HTML, Markdown, JSON, JSON-LD) plus a calendar file.
 // Every representation reads this view, so they always show the same published facts (docs/OBITUARY-PUBLIC-CONTRACT.md).
 // Only fields the KsięgaI API returns are used. Nothing is guessed: an unknown value stays out of every output.
-import { cemeteryBySlug, matchCemetery, type CemeteryRef } from './cemeteryMatch'
+import { cemeteryBySlug, geoOf, matchCemetery, pageForEntity, type CemeteryEntity, type CemeteryRef, type Geo } from './cemeteryMatch'
 
 export const SITE = 'https://nekrolog-lodz.com'
 export const BASE_PATH = '/nekrologi-lodz'
@@ -48,6 +48,7 @@ export interface PublicObituary {
     extra: string | null
     status?: string | null // v1.1: scheduled | postponed | cancelled
     note?: string | null // v1.1: public note about a change
+    cemetery_entity?: CemeteryEntity | null // the ceremony place, when it is a directory cemetery
   }
   burial: {
     cemetery: string | null
@@ -55,6 +56,7 @@ export interface PublicObituary {
     city: string | null
     kind: string | null
     cemetery_slug?: string | null // v1.1: stable cemetery entity (KsięgaI cemetery directory)
+    cemetery_entity?: CemeteryEntity | null // KsięgaI cemetery directory entry (slug, address, coordinates)
   }
   schedule?: ApiScheduleStage[] | null // v1.1: several stages, each with its own date, time and place
   texts: { intro: string | null; body: string | null; family_message: string | null; closing: string | null }
@@ -78,6 +80,7 @@ export interface ListItem {
   ceremony: { date: string | null; time: string | null; location: string | null; status?: string | null }
   cemetery: string | null
   cemetery_slug?: string | null
+  cemetery_entity?: CemeteryEntity | null
   city: string | null
   photo?: { url: string } | string | null
   published_at?: string | null
@@ -184,6 +187,8 @@ export interface Stage {
   place: string | null
   address: string | null
   cemetery: CemeteryRef | null
+  /** Map position of the stage's place (cemetery coordinates), when known. */
+  geo: Geo | null
   mapQuery: string | null
   status: PublicStatus
 }
@@ -236,17 +241,20 @@ const STAGE_LABEL: Record<string, string> = {
   other: 'Uroczystość',
 }
 
-function stage(key: string, s: Omit<Stage, 'key' | 'start' | 'mapQuery'>): Stage {
-  const mapQuery = s.cemetery?.coordinates
-    ? `${s.cemetery.coordinates.lat},${s.cemetery.coordinates.lng}`
-    : clean([s.place, s.address].filter(Boolean).join(', '))
-  return { key, ...s, start: zonedDateTime(s.date, s.time), mapQuery }
+function stage(key: string, s: Omit<Stage, 'key' | 'start' | 'mapQuery' | 'geo'> & { geo?: Geo | null }): Stage {
+  const geo = s.geo ?? geoOf(null, s.cemetery)
+  // Exact coordinates point the map at the cemetery; approximate ones would not, so the name and address are used.
+  const mapQuery = geo && !geo.approximate
+    ? `${geo.lat},${geo.lng}`
+    : clean([s.place ?? geo?.name, s.address ?? geo?.address].filter(Boolean).join(', '))
+  return { key, ...s, geo, start: zonedDateTime(s.date, s.time), mapQuery }
 }
 
 const same = (a: string | null, b: string | null) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase()
 
 /** Ceremony stages from the API: its schedule when sent (v1.1), otherwise derived from the v1 fields. */
 function stagesOf(o: PublicObituary, cemetery: CemeteryRef | null, status: PublicStatus): Stage[] {
+  const burialGeo = geoOf(o.burial.cemetery_entity, cemetery)
   if (Array.isArray(o.schedule) && o.schedule.length) {
     return o.schedule.slice(0, 8).map((s, i) => {
       const kind = s.kind && STAGE_LABEL[s.kind] ? s.kind : 'other'
@@ -254,7 +262,7 @@ function stagesOf(o: PublicObituary, cemetery: CemeteryRef | null, status: Publi
       return stage(`${kind}-${i}`, {
         label: clean(s.label) ?? STAGE_LABEL[kind],
         date: isoDate(s.date), time: hhmm(s.time),
-        place: clean(s.place), address: clean(s.address), cemetery: cem,
+        place: clean(s.place), address: clean(s.address), cemetery: cem, geo: kind === 'burial' && cem === cemetery ? burialGeo : null,
         status: s.status ? publicStatus(s.status) : status,
       })
     })
@@ -274,7 +282,9 @@ function stagesOf(o: PublicObituary, cemetery: CemeteryRef | null, status: Publi
   if (cerPlace && !atCemetery) {
     out.push(stage('ceremony', {
       label: c.kind === 'secular' ? 'Ceremonia pożegnalna' : 'Uroczystość pogrzebowa',
-      date, time, place: cerPlace, address: clean(c.location_address), cemetery: matchCemetery(cerPlace, c.location_address), status,
+      date, time, place: cerPlace, address: clean(c.location_address),
+      cemetery: pageForEntity(c.cemetery_entity) ?? matchCemetery(cerPlace, c.location_address),
+      geo: geoOf(c.cemetery_entity, pageForEntity(c.cemetery_entity) ?? matchCemetery(cerPlace, c.location_address)), status,
     }))
   }
   if (cemName || clean(b.cemetery_address)) {
@@ -283,7 +293,7 @@ function stagesOf(o: PublicObituary, cemetery: CemeteryRef | null, status: Publi
       // date or time for the burial itself, and none is assumed.
       label: atCemetery ? 'Uroczystość pogrzebowa i pochówek' : 'Pochówek',
       date: atCemetery ? date : null, time: atCemetery ? time : null,
-      place: cemName, address: clean(b.cemetery_address) ?? (atCemetery ? clean(c.location_address) : null), cemetery, status,
+      place: cemName, address: clean(b.cemetery_address) ?? (atCemetery ? clean(c.location_address) : null), cemetery, geo: burialGeo, status,
     }))
   } else if (!cerPlace && (date || time)) {
     out.push(stage('ceremony', { label: 'Uroczystość pogrzebowa', date, time, place: null, address: null, cemetery: null, status }))
@@ -301,7 +311,8 @@ function klepsydraImage(k: PublicObituary['klepsydra']): ObituaryView['klepsydra
 
 export function toView(o: PublicObituary): ObituaryView {
   const p = o.person
-  const cemetery = cemeteryBySlug(o.burial.cemetery_slug) ?? matchCemetery(o.burial.cemetery, o.burial.cemetery_address)
+  // The right cemetery page: the KsięgaI directory entry first, then a stable slug, then the published name.
+  const cemetery = pageForEntity(o.burial.cemetery_entity) ?? cemeteryBySlug(o.burial.cemetery_slug) ?? matchCemetery(o.burial.cemetery, o.burial.cemetery_address)
   const status = publicStatus(o.ceremony.status)
   const age = p.age ?? null
   const aText = clean(p.age_text) ?? ageText(age)
@@ -368,7 +379,7 @@ export interface ListView {
 
 export function toListView(i: ListItem): ListView {
   const deathDate = isoDate(i.death_date)
-  const cemetery = cemeteryBySlug(i.cemetery_slug) ?? matchCemetery(i.cemetery)
+  const cemetery = pageForEntity(i.cemetery_entity) ?? cemeteryBySlug(i.cemetery_slug) ?? matchCemetery(i.cemetery)
   const place = [clean(i.ceremony.location), clean(i.cemetery)].filter(Boolean).filter((v, idx, all) => all.findIndex((x) => same(x, v)) === idx).join(' · ')
   return {
     slug: i.slug,

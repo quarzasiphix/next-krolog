@@ -121,7 +121,9 @@ test('stages: ceremony and burial in different places are separate; no burial ti
   assert.equal(v.stages[1].cemetery?.slug, 'doly')
   const html = renderDetail(v)
   assert.ok(html.includes('href="/cmentarze-lodz/doly"'), 'cemetery links to its page')
-  assert.equal((html.match(/google\.com\/maps\/search/g) ?? []).length, 2, 'each place has its own map link')
+  assert.equal((html.match(/google\.com\/maps\/search/g) ?? []).length, 1, 'the ceremony place has its own map link')
+  assert.ok(html.includes('<iframe src="https://www.openstreetmap.org/export/embed.html'), 'the cemetery is on the embedded map')
+  assert.equal((html.match(/google\.com\/maps\/dir/g) ?? []).length, 1, 'directions to the cemetery')
   assert.ok(html.includes('<time datetime="2026-12-14T11:00:00+01:00">'))
 })
 
@@ -483,4 +485,35 @@ test('klepsydra from KsięgaI: an image is shown on the page (lazy), a PDF is on
   assert.ok(!pdf.includes('<img src="https://api.test/k/abc.pdf"'))
   assert.ok(pdf.includes('href="https://api.test/k/abc.pdf" target="_blank"'))
   assert.equal(obituaryJson(toView({ ...OB, klepsydra: 'https://api.test/k/abc.pdf' })).data.klepsydra_image, null)
+})
+
+test('cemetery from the KsięgaI directory entry: right page even when the name would not match, map with directions', () => {
+  const entity = { id: 'e1', slug: 'lodz-zarzew-sw-anny', alternate_slugs: ['zarzew'], name: 'Cmentarz św. Anny na Zarzewie', address: 'ul. Lodowa 78, 92-313 Łódź', latitude: 51.74947, longitude: 19.52588, coordinates_approximate: true }
+  const v = toView({ ...OB, burial: { ...OB.burial, cemetery: 'Cmentarz Doły (wpisany błędnie)', cemetery_entity: entity } })
+  assert.equal(v.cemetery?.slug, 'zarzew', 'the directory entry wins over the name')
+  const html = renderDetail(v)
+  assert.ok(html.includes('<iframe src="https://www.openstreetmap.org/export/embed.html?bbox='))
+  assert.ok(html.includes('loading="lazy"') && html.includes('title="Mapa: Cmentarz św. Anny na Zarzewie"'))
+  assert.ok(html.includes('Położenie na mapie jest przybliżone.'))
+  assert.ok(html.includes('google.com/maps/dir/?api=1&amp;destination=Cmentarz%20%C5%9Bw.%20Anny'), 'approximate: directions by name and address')
+  assert.ok(html.includes('<a href="/cmentarze-lodz/zarzew" data-ob-track="cemetery">Cmentarz Doły (wpisany błędnie)</a>') || html.includes('href="/cmentarze-lodz/zarzew"'))
+  // Directory slug without alternate slugs, exact coordinates: marker and coordinate directions; JSON-LD geo.
+  const exact = toView({ ...OB, burial: { ...OB.burial, cemetery_entity: { slug: 'lodz-doly', name: 'Cmentarz Komunalny Doły', latitude: '51.787480', longitude: '19.489170', coordinates_approximate: false } } })
+  assert.equal(exact.cemetery?.slug, 'doly')
+  const eh = renderDetail(exact)
+  assert.ok(eh.includes('marker=51.78748,19.48917') && eh.includes('destination=51.78748,19.48917'))
+  const place = (obituaryJsonLd(exact) as any)['@graph'].find((n: any) => n['@type'] === 'Event')
+  assert.ok(place === undefined || place.location, 'events keep a location')
+  assert.deepEqual(obituaryJson(exact).data.funeral.stages.find((s: any) => s.kind === 'burial').geo, { latitude: 51.78748, longitude: 19.48917, approximate: false })
+  // A directory cemetery this site has no page for: map, no page link.
+  const elsewhere = renderDetail(toView({ ...OB, burial: { ...OB.burial, cemetery: 'Cmentarz Parafialny w Testowie', cemetery_entity: { slug: 'testowo-parafialny', name: 'Cmentarz Parafialny w Testowie', latitude: 51.9, longitude: 19.1 } } }))
+  assert.ok(elsewhere.includes('marker=51.90000,19.10000'))
+  assert.ok(!elsewhere.includes('/cmentarze-lodz/'))
+})
+
+test('no map without a known position; prototype names are not cemetery slugs', () => {
+  const html = renderDetail(toView({ ...OB, burial: { ...OB.burial, cemetery: 'Cmentarz ewangelicki' } }))
+  assert.ok(!html.includes('<iframe'))
+  assert.equal(toView({ ...OB, burial: { ...OB.burial, cemetery: null, cemetery_slug: 'constructor' } }).cemetery, null)
+  assert.equal(toListView({ ...ITEM, cemetery: null, cemetery_entity: { slug: 'lodz-mania-sw-antoniego' } }).cemetery?.slug, 'mania')
 })

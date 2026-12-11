@@ -64,6 +64,12 @@ export const STYLE = `<style>
 .ob-stage-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .ob-stage-cancelled .ob-when{text-decoration:line-through}
 .ob-badge{display:inline-block;font-size:.78rem;font-weight:600;border:1px solid #b9893a;color:#f1d39a;border-radius:4px;padding:0 .4rem;margin-left:.4rem;vertical-align:middle}
+.ob-mapbox{margin:1rem 0 0;border:1px solid var(--ob-line);border-radius:6px;overflow:hidden}
+.ob-mapbox iframe{display:block;width:100%;height:16rem;border:0;background:#e9e5dc}
+.ob-mapbox figcaption{padding:.75rem 1rem;display:grid;gap:.15rem}
+.ob-mapbox figcaption span{color:var(--ob-muted);font-size:.95rem}
+.ob-mapbox .ob-stage-links{color:var(--ob-fg)}
+.ob-where a{text-decoration:underline;text-underline-offset:3px}
 .ob-extra{margin:.9rem 0 0;white-space:pre-line}
 .ob-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.5rem 0 0}
 .ob-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.5rem 1rem;border:1px solid #4a463e;border-radius:6px;background:var(--ob-surface);color:var(--ob-fg);font:inherit;font-size:1rem;text-decoration:none;cursor:pointer}
@@ -102,7 +108,7 @@ export const STYLE = `<style>
 .ob-empty{border:1px dashed #4a463e;border-radius:6px;padding:1rem;color:var(--ob-muted)}
 .ob-pager{display:flex;justify-content:space-between;gap:1rem;margin-top:1.25rem}
 @media(max-width:720px){.ob-filters{grid-template-columns:1fr}.ob-head{flex-direction:column;align-items:flex-start}.ob-item a{padding:.85rem}}
-@media print{body{background:#fff!important;color:#000!important}header,footer,nav,.ob-actions,.ob-back,.ob-related,.ob-stage-links,[data-phone-location="sticky_mobile_bar"]{display:none!important}[data-obituary-slot]{background:#fff!important}.ob,.ob-hub{color:#000;--ob-muted:#333;--ob-line:#bbb}.ob-text{background:#fff;border:1px solid #bbb}.ob-stage h3{color:#000}}
+@media print{body{background:#fff!important;color:#000!important}header,footer,nav,.ob-actions,.ob-back,.ob-related,.ob-stage-links,[data-phone-location="sticky_mobile_bar"],.ob-mapbox iframe{display:none!important}[data-obituary-slot]{background:#fff!important}.ob,.ob-hub{color:#000;--ob-muted:#333;--ob-line:#bbb}.ob-text{background:#fff;border:1px solid #bbb}.ob-stage h3{color:#000}}
 </style>`
 
 // ─── Detail ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -115,15 +121,33 @@ function whenHtml(s: Stage): string {
   return `<p class="ob-when">${s.start ? `<time datetime="${esc(s.start)}">${esc(label)}</time>` : esc(label)}${s.status !== 'scheduled' ? `<span class="ob-badge">${esc(STATUS_LABEL[s.status])}</span>` : ''}</p>`
 }
 
-function stageHtml(s: Stage): string {
+/** Embedded OpenStreetMap (no key, no cookies), loaded only when scrolled to, with directions and the cemetery page. */
+export function mapHtml(s: Stage): string {
+  const g = s.geo
+  if (!g) return ''
+  const dLat = g.approximate ? 0.006 : 0.0022
+  const dLng = g.approximate ? 0.01 : 0.0038
+  const bbox = [g.lng - dLng, g.lat - dLat, g.lng + dLng, g.lat + dLat].map((n) => n.toFixed(5)).join(',')
+  const src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&amp;layer=mapnik&amp;marker=${g.lat.toFixed(5)},${g.lng.toFixed(5)}`
+  const destination = g.approximate ? encodeURIComponent([g.name, g.address].filter(Boolean).join(', ')) : `${g.lat},${g.lng}`
+  return `<figure class="ob-mapbox"><iframe src="${src}" title="Mapa: ${esc(g.name)}" loading="lazy" referrerpolicy="no-referrer"></iframe>` +
+    `<figcaption><strong>${esc(s.cemetery?.name ?? g.name)}</strong>${g.address ? `<span>${esc(g.address)}</span>` : ''}` +
+    (g.approximate ? '<span>Położenie na mapie jest przybliżone.</span>' : '') +
+    `<span class="ob-stage-links"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${destination}" target="_blank" rel="noopener" data-ob-track="directions">Wyznacz trasę</a>` +
+    (s.cemetery ? `<a href="${s.cemetery.path}" data-ob-track="cemetery">Strona cmentarza: kancelaria, godziny, dojazd</a>` : '') +
+    `</span></figcaption></figure>`
+}
+
+function stageHtml(s: Stage, mapped = false): string {
   const place = s.place ?? s.cemetery?.name ?? null
   const address = s.address ?? (s.cemetery && s.place ? s.cemetery.address : null)
-  const links = [
+  // The stage shown on the embedded map gets its links there (directions, cemetery page), not twice.
+  const links = mapped ? '' : [
     s.mapQuery ? `<a href="${mapHref(s.mapQuery)}" target="_blank" rel="noopener" data-ob-track="map">Pokaż na mapie</a>` : '',
     s.cemetery ? `<a href="${s.cemetery.path}" data-ob-track="cemetery">${esc(s.cemetery.name)} – dojazd i kancelaria</a>` : '',
   ].filter(Boolean).join('')
   return `<li class="ob-stage${s.status === 'cancelled' ? ' ob-stage-cancelled' : ''}"><h3>${esc(s.label)}</h3>${whenHtml(s)}` +
-    (place ? `<p class="ob-where">${esc(place)}</p>` : '') +
+    (place ? `<p class="ob-where">${s.cemetery ? `<a href="${s.cemetery.path}" data-ob-track="cemetery">${esc(place)}</a>` : esc(place)}</p>` : '') +
     (address ? `<p class="ob-addr">${esc(address)}</p>` : '') +
     (links ? `<div class="ob-stage-links">${links}</div>` : '') + '</li>'
 }
@@ -136,6 +160,8 @@ function statusHtml(v: ObituaryView): string {
 
 /** One obituary: name, dates, the published text, the ceremony, then practical actions. */
 export function renderDetail(v: ObituaryView): string {
+  // One map: the burial cemetery, else the first place with a known position.
+  const mapped = [...v.stages].reverse().find((s) => s.geo && s.key.startsWith('burial')) ?? v.stages.find((s) => s.geo) ?? null
   const hasText = !!(v.texts.intro || v.texts.body || v.texts.familyMessage || v.texts.closing)
   const calendar = v.stages.some((s) => s.date) && v.status !== 'cancelled'
   const related = [
@@ -160,7 +186,8 @@ export function renderDetail(v: ObituaryView): string {
       (v.texts.closing ? `<p class="ob-closing">${esc(v.texts.closing)}</p>` : '') +
       `</div></section>` : '') +
     `<section aria-labelledby="ob-cer-title"><h2 id="ob-cer-title">Informacje o pogrzebie</h2>` +
-    (v.stages.length ? `<ol class="ob-stages">${v.stages.map(stageHtml).join('')}</ol>` : '<p class="ob-note">Rodzina nie podała jeszcze szczegółów uroczystości.</p>') +
+    (v.stages.length ? `<ol class="ob-stages">${v.stages.map((s) => stageHtml(s, s === mapped)).join('')}</ol>` : '<p class="ob-note">Rodzina nie podała jeszcze szczegółów uroczystości.</p>') +
+    (mapped ? mapHtml(mapped) : '') +
     (v.extra ? `<p class="ob-extra">${esc(v.extra)}</p>` : '') +
     `<div class="ob-actions">` +
     (calendar ? `<a class="ob-btn ob-btn-primary" href="${v.path}.ics" download data-ob-track="calendar">Dodaj do kalendarza</a>` : '') +
