@@ -45,8 +45,10 @@ export default function LiveObituaryBoard() {
       }
     }
 
+    const isVisible = () => document.visibilityState === 'visible'
+
     async function refresh() {
-      if (stopped || inFlight || document.visibilityState === 'hidden') return
+      if (stopped || inFlight || !isVisible()) return
       if (timer) clearTimeout(timer)
       const controller = new AbortController()
       inFlight = controller
@@ -72,12 +74,12 @@ export default function LiveObituaryBoard() {
       } finally {
         clearTimeout(deadline)
         inFlight = null
-        if (!stopped && document.visibilityState !== 'hidden') timer = setTimeout(refresh, REFRESH_MS)
+        if (!stopped && isVisible()) timer = setTimeout(refresh, REFRESH_MS)
       }
     }
 
     function onVisibility() {
-      if (document.visibilityState === 'visible') void refresh()
+      if (isVisible()) void refresh()
       else if (timer) clearTimeout(timer)
     }
 
