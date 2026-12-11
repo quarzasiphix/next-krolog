@@ -51,7 +51,7 @@ export default function Navbar() {
   const isCurrent = (href: string) => pathname === href || pathname?.startsWith(href + '/')
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black/95 backdrop-blur">
+    <header id="site-header" className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black/95 backdrop-blur">
       <div className="mx-auto flex h-20 max-w-screen-2xl items-center justify-between gap-2 px-4 sm:px-6 xl:gap-6">
         <Link href="/" aria-label="Nekrolog Łódź – strona główna" className={'shrink-0 rounded ' + focus}>
           <span className="block font-playfair text-xl font-bold leading-tight text-white sm:text-2xl"><span className="text-primary">Nekrolog</span> Łódź</span>
@@ -106,7 +106,7 @@ export default function Navbar() {
           <a href={primaryTel} data-phone-location="navbar_desktop_primary" className={'flex items-center gap-2 rounded text-lg font-semibold text-primary ' + focus}><Phone className="h-4 w-4" aria-hidden />602 274 661</a>
         </div>
 
-        <a href={primaryTel} data-phone-location="navbar_mobile_header" aria-label="Zadzwoń 24/7: 602 274 661" className={'ml-auto hidden min-h-11 shrink-0 items-center gap-1.5 rounded-md bg-primary px-2.5 text-sm font-semibold text-black md:inline-flex xl:hidden ' + focus}>
+        <a href={primaryTel} data-phone-location="navbar_mobile_header" aria-label="Zadzwoń 24/7: 602 274 661" className={'ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md bg-primary px-2.5 text-sm font-semibold text-black xl:hidden ' + focus}>
           <Phone className="h-4 w-4" aria-hidden /> Zadzwoń
         </a>
         <Sheet open={open} onOpenChange={value => { setOpen(value); if (!value) setExpanded(null) }}>
