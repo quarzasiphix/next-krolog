@@ -517,3 +517,12 @@ test('no map without a known position; prototype names are not cemetery slugs', 
   assert.equal(toView({ ...OB, burial: { ...OB.burial, cemetery: null, cemetery_slug: 'constructor' } }).cemetery, null)
   assert.equal(toListView({ ...ITEM, cemetery: null, cemetery_entity: { slug: 'lodz-mania-sw-antoniego' } }).cemetery?.slug, 'mania')
 })
+
+test('klepsydra as the KsięgaI API sends it (SVG redrawn from the saved layout): shown as an image with its size', () => {
+  const url = 'https://api.ksiegai.pl/v1/public/obituaries/nekrolog-lodz/jan-testowy-2026-12-08/klepsydra/0b9c1f8e-4a52-4c1e-9d0e-3f2a1b6c7d8e.svg'
+  const v = toView({ ...OB, klepsydra: { url, width: 1188, height: 840, content_type: 'image/svg+xml' } as any })
+  assert.deepEqual(v.klepsydraImage, { url, width: 1188, height: 840 })
+  const html = renderDetail(v)
+  assert.ok(html.includes(`<img src="${url}"`) || html.includes(`src="${url}"`))
+  assert.ok(html.includes('width="1188"') && html.includes('height="840"'))
+})

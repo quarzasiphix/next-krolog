@@ -180,27 +180,24 @@ Directory and archive: `CollectionPage` with an `ItemList` of the listed obituar
 | `ceremony.status`, `ceremony.note` | postponed / cancelled notice in every format and in JSON-LD `eventStatus` |
 | `burial.cemetery_entity` / `ceremony.cemetery_entity` (written: KsięgaI `20261211113000`, not applied yet) | the right cemetery page and the map, instead of name matching |
 | `photo {url, width, height, alt}` (https, resized) | photo on the page, in lists, `og:image`, JSON-LD `image` |
-| `klepsydra {url, width, height}` (https) | the klepsydra generated in KsięgaI, shown on the obituary page as a lazy-loaded image under the funeral information (a PDF is only linked, never loaded automatically) |
+| `klepsydra {url, width, height}` (https; KsięgaI sends an SVG) | the klepsydra generated in KsięgaI, shown on the obituary page as a lazy-loaded image under the funeral information (a PDF is only linked, never loaded automatically) |
 | list filter `cemetery=<slug>` | the cemetery filter without the current 50-entry window |
 | cache purge on publish / correct / withdraw (OD-14) | changes visible at once instead of within 60 s |
 
 The site already renders all of them when present and works without them.
 
-### Klepsydra from KsięgaI (proposal, needs an owner decision)
+### Klepsydra from KsięgaI (built 2026-12-11, not deployed yet)
 
-KsięgaI renders klepsydry in the employee's browser and stores only their definition and immutable versions
-(`funeral_klepsydry`, `funeral_klepsydra_versions`; migration `20261127045305`: "rendered PNG/PDF are never stored").
-To show the family's klepsydra here, KsięgaI must publish one rendered image with the obituary:
+KsięgaI stores no rendered klepsydra file. In the obituary panel the employee attaches one saved, complete klepsydra
+version ("Dołącz klepsydrę na stronie"). The app lays it out exactly as for printing and stores that finished layout
+(`klepsydra-layout@1`: every line with its font, size and position). KsięgaI migration
+`20261211123000_funeral_obituary_klepsydra`, package `@ksiegai/klepsydra`.
 
-1. In the obituary panel the employee chooses "Dołącz klepsydrę" and a saved, complete version.
-2. The app renders that version with the existing `renderPng` (same layout and painter as the print), scales it to
-   about 1600 px wide and uploads it to a **private** storage bucket under the obituary's public id.
-3. The frozen obituary revision records `{klepsydra_version_id, path, width, height}`.
-4. The public API serves the image itself, e.g. `GET /v1/public/obituaries/<site>/<slug>/klepsydra`, only while the
-   publication is live (410 after withdrawal), and `obituary@1` gains `klepsydra {url, width, height}`.
-   Serving through the API instead of a public bucket means a withdrawn klepsydra stops being reachable at once.
-
-Until then this site shows no klepsydra image and invents none.
+After "Opublikuj zmiany", `obituary@1` carries
+`klepsydra {url, width: 1188, height: 840, content_type: "image/svg+xml"}`. The URL is
+`https://api.ksiegai.pl/v1/public/obituaries/<site>/<slug>/klepsydra/<layout_id>.svg`: the gateway redraws one
+self-contained SVG (fonts and images inlined, no scripts, CSP `default-src 'none'`) on request, and answers 410 as
+soon as the obituary is withdrawn. This site shows it as a lazy-loaded `<img>` with its size; nothing to change here.
 
 ## 9. Privacy
 
