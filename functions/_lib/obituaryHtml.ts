@@ -77,6 +77,10 @@ export const STYLE = `<style>
 .ob-btn-primary{background:var(--ob-accent);border-color:var(--ob-accent);color:#171410!important;font-weight:600}
 .ob-kl{margin:0}
 .ob-kl img{display:block;width:100%;height:auto;max-width:42rem;border-radius:4px;background:#f4f0e7}
+.ob-kl-print-image{display:block;cursor:pointer}
+.ob-kl-print-image:hover img{outline:2px solid var(--ob-accent);outline-offset:3px}
+.ob-kl-controls{margin-top:.8rem}
+.ob-kl-controls .ob-btn{font-weight:600}
 .ob-kl figcaption{color:var(--ob-muted);font-size:.9rem;margin-top:.5rem}
 .ob-meta{color:var(--ob-muted);font-size:.95rem;margin-top:2rem;border-top:1px solid var(--ob-line);padding-top:1rem}
 .ob-meta p{margin:.35rem 0}
@@ -108,7 +112,7 @@ export const STYLE = `<style>
 .ob-empty{border:1px dashed #4a463e;border-radius:6px;padding:1rem;color:var(--ob-muted)}
 .ob-pager{display:flex;justify-content:space-between;gap:1rem;margin-top:1.25rem}
 @media(max-width:720px){.ob-filters{grid-template-columns:1fr}.ob-head{flex-direction:column;align-items:flex-start}.ob-item a{padding:.85rem}}
-@media print{body{background:#fff!important;color:#000!important}header,footer,nav,.ob-actions,.ob-back,.ob-related,.ob-stage-links,[data-phone-location="sticky_mobile_bar"],.ob-mapbox iframe{display:none!important}[data-obituary-slot]{background:#fff!important}.ob,.ob-hub{color:#000;--ob-muted:#333;--ob-line:#bbb}.ob-text{background:#fff;border:1px solid #bbb}.ob-stage h3{color:#000}}
+@media print{body{background:#fff!important;color:#000!important}header:not(.ob-head),footer,nav,.ob-actions,.ob-back,.ob-related,.ob-stage-links,[data-phone-location="sticky_mobile_bar"],.ob-mapbox iframe,.ob-kl-section{display:none!important}[data-obituary-slot]{background:#fff!important}.ob,.ob-hub{color:#000;--ob-muted:#333;--ob-line:#bbb}.ob-text{background:#fff;border:1px solid #bbb}.ob-stage h3{color:#000}}
 </style>`
 
 // ─── Detail ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -195,10 +199,11 @@ export function renderDetail(v: ObituaryView): string {
     `<button type="button" class="ob-btn" data-print data-ob-track="print">Wydrukuj nekrolog</button>` +
     (v.klepsydraUrl ? `<a class="ob-btn" href="${v.klepsydraImage ? '#ob-kl-title' : esc(v.klepsydraUrl)}"${v.klepsydraImage ? '' : ' target="_blank" rel="noopener"'} data-ob-track="klepsydra">Zobacz klepsydrę</a>` : '') +
     `</div></section>` +
-    (v.klepsydraImage ? `<section aria-labelledby="ob-kl-title"><h2 id="ob-kl-title">Klepsydra</h2><figure class="ob-kl">` +
-      `<a href="${esc(v.klepsydraImage.url)}" target="_blank" rel="noopener" data-ob-track="klepsydra">` +
+    (v.klepsydraImage ? `<section class="ob-kl-section" aria-labelledby="ob-kl-title"><h2 id="ob-kl-title">Klepsydra</h2><figure class="ob-kl">` +
+      `<a class="ob-kl-print-image" href="${esc(v.klepsydraImage.url)}" target="_blank" rel="noopener" data-print-klepsydra data-ob-track="print_klepsydra" aria-label="Wydrukuj klepsydrę">` +
       `<img src="${esc(v.klepsydraImage.url)}" alt="Klepsydra: ${esc(v.name)}" loading="lazy" decoding="async"${v.klepsydraImage.width && v.klepsydraImage.height ? ` width="${v.klepsydraImage.width}" height="${v.klepsydraImage.height}"` : ''}></a>` +
-      `<figcaption>Klepsydra przygotowana przez zakład pogrzebowy. Treść nekrologu i informacje o pogrzebie są powyżej także jako tekst.</figcaption></figure></section>` : '') +
+      `<figcaption>Kliknij klepsydrę lub przycisk poniżej, aby wydrukować samą klepsydrę.</figcaption></figure>` +
+      `<div class="ob-actions ob-kl-controls"><a class="ob-btn ob-btn-primary" href="${esc(v.klepsydraImage.url)}" target="_blank" rel="noopener" data-print-klepsydra data-ob-track="print_klepsydra">Wydrukuj klepsydrę</a></div><p class="ob-note" data-klepsydra-print-status role="status" hidden></p></section>` : '') +
     `<footer class="ob-meta">` +
     (v.organizer ? `<p>Nekrolog opublikował ${esc(v.organizer.name)}${v.organizer.phone ? `, tel. <a href="tel:${esc(v.organizer.phone.replace(/[^+\d]/g, ''))}">${esc(v.organizer.phone)}</a>` : ''}. Pod tym numerem rodzina może poprosić o poprawkę lub usunięcie nekrologu.</p>` : '') +
     (v.publishedAt ? `<p>Opublikowano <time datetime="${esc(v.publishedAt)}">${esc(plDate(v.publishedAt))}</time>${v.corrected && v.updatedAt ? `, zaktualizowano <time datetime="${esc(v.updatedAt)}">${esc(plDate(v.updatedAt))}</time>` : ''}.</p>` : '') +
