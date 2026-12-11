@@ -88,6 +88,13 @@ export const STYLE = `<style>
 .ob-related{list-style:none;padding:0;margin:.5rem 0 0;display:grid;gap:.15rem}
 .ob-related a{display:inline-flex;min-height:44px;align-items:center}
 .ob-note{color:var(--ob-muted)}
+.ob-search-disclosure{margin:0 0 .75rem}
+.ob-search-disclosure summary{display:inline-flex;align-items:center;gap:.65rem;min-height:48px;cursor:pointer;list-style:none;padding:.5rem 1rem;border:1px solid var(--ob-line);border-radius:6px;color:var(--ob-fg);background:var(--ob-surface);font-weight:600}
+.ob-search-disclosure summary::-webkit-details-marker{display:none}
+.ob-search-disclosure summary::after{content:'⌄';margin-left:.5rem;color:var(--ob-muted)}
+.ob-search-disclosure[open] summary::after{content:'⌃'}
+.ob-search-disclosure summary:focus-visible{outline:3px solid var(--ob-accent);outline-offset:2px}
+.ob-search-disclosure[open] .ob-filters{margin-top:.65rem}
 .ob-filters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:.75rem;align-items:end;background:var(--ob-surface);border:1px solid var(--ob-line);border-radius:6px;padding:1rem}
 .ob-field{display:grid;gap:.3rem;min-width:0}
 .ob-field label{font-size:.9rem;color:var(--ob-muted)}
@@ -321,7 +328,10 @@ export function renderHub(p: { filters: HubFilters; upcoming: ListView[]; latest
   const f = p.filters
   const counts = { dzis: p.upcoming.filter((i) => i.funeralDate === p.today).length, jutro: p.upcoming.filter((i) => i.funeralDate === dayInPoland(1, new Date(`${p.today}T12:00:00Z`))).length }
   const quick = `<p class="ob-quick"><a href="${BASE_PATH}?dzien=dzis">Pogrzeby dziś${p.results ? '' : ` (${counts.dzis})`}</a><a href="${BASE_PATH}?dzien=jutro">Pogrzeby jutro${p.results ? '' : ` (${counts.jutro})`}</a><a href="${BASE_PATH}/archiwum">Archiwum nekrologów</a></p>`
-  const head = filterForm(f) + quick
+  // The funeral schedule comes first visually; search remains a clearly labelled, native disclosure.
+  // Active filters/results are expanded so people can immediately change or clear their search.
+  const searchOpen = Boolean(f.q || f.dzien || f.cmentarz || p.results !== null)
+  const head = `<details class="ob-search-disclosure"${searchOpen ? ' open' : ''}><summary>Szukaj nekrologu</summary>${filterForm(f)}</details>` + quick
   if (p.unavailable) return `${STYLE}<div class="ob-hub" data-ob-page="hub">${head}<div class="ob-section">${UNAVAILABLE}</div></div>`
   if (p.results) {
     const what = [f.q ? `„${esc(f.q)}”` : null, f.dzien ? esc(DAY_LABEL[f.dzien].toLowerCase()) : null, f.cmentarz ? esc(cemeteryOptions().find((c) => c.slug === f.cmentarz)?.label ?? '') : null].filter(Boolean).join(', ')
