@@ -2,7 +2,7 @@
 // Run: npm run test:functions
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { esc, injectPage, renderDetail, detailHead, pathFor, plDayDate, renderHub } from '../../functions/_lib/obituaryHtml.ts'
+import { esc, injectPage, renderDetail, detailHead, pathFor, plDayDate, renderHub, renderNoticePrint } from '../../functions/_lib/obituaryHtml.ts'
 import { toView, toListView, zonedDateTime, warsawOffset } from '../../functions/_lib/obituaryModel.ts'
 import { obituaryIcs, obituaryJson, obituaryJsonLd, obituaryMarkdown, mdText } from '../../functions/_lib/obituaryData.ts'
 import { matchCemetery, fold } from '../../functions/_lib/cemeteryMatch.ts'
@@ -636,4 +636,39 @@ test('GET /index.md: the static copy plus the live lists; API down → the stati
   const r2 = await homeMd(down.ctx('https://nekrolog-lodz.com/index.md') as any)
   assert.equal(await r2.text(), HOME_MD)
   assert.equal(r2.headers.get('cache-control'), 'no-store')
+})
+
+test('obituary action cards link to a local notice viewer, not directly to the image API', () => {
+  const url = 'https://api.test/notice.svg'
+  const view = toView({ ...OB, klepsydra: { url, width: 1188, height: 840 } })
+  const html = renderDetail(view)
+  assert.equal((html.match(/class="ob-action-card"/g) ?? []).length, 4)
+  assert.ok(html.includes('href="' + view.path + '.klepsydra"'))
+  assert.ok(!html.includes('href="' + url + '"'))
+  assert.ok(html.includes('data-print') && html.includes('data-share'))
+  assert.ok(renderNoticePrint(view).includes('@page{size:A4 landscape;'))
+  assert.ok(renderNoticePrint(toView({ ...OB, klepsydra: { url, width: 840, height: 1188 } })).includes('@page{size:A4 portrait;'))
+  assert.ok(renderNoticePrint(view).includes('object-fit:contain'))
+  assert.equal(renderNoticePrint(toView({ ...OB, klepsydra: null })), '')
+})
+
+test('notice viewer is uncached, not indexed and unavailable after withdrawal', async () => {
+  const slug = OB.slug + '.klepsydra'
+  const url = D + slug
+  const s = setup({ '/nekrolog-lodz/': { status: 200, body: { data: { ...OB, klepsydra: { url: 'https://api.test/notice.svg', width: 1188, height: 840 } } } } })
+  const response = await detail(s.ctx(url, { slug }))
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow')
+  assert.ok((await response.text()).includes('Drukuj klepsydrę'))
+  const missing = setup({ '/nekrolog-lodz/': { status: 200, body: { data: { ...OB, klepsydra: null } } } })
+  assert.equal((await detail(missing.ctx(url, { slug }))).status, 404)
+  const gone = setup({ '/nekrolog-lodz/': { status: 410 } })
+  assert.equal((await detail(gone.ctx(url, { slug }))).status, 410)
+})
+
+test('search filters are collapsed initially, but open for active searches', () => {
+  const initial = { filters: { q: null, dzien: null, cmentarz: null }, upcoming: [], latest: [], results: null, unavailable: false, today: '2026-12-14' }
+  assert.ok(renderHub(initial).includes('<details class="ob-search-toggle">'))
+  assert.ok(renderHub({ ...initial, filters: { ...initial.filters, q: 'Kowalski' }, results: [] }).includes('<details class="ob-search-toggle" open>'))
 })
