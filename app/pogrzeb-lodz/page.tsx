@@ -300,7 +300,7 @@ export default function PogrzebLodzPage() {
         </div>
       </section>
 
-      <section className="py-14 bg-black">
+      <section id="koszty" className="scroll-mt-24 py-14 bg-black">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl font-playfair font-medium text-white mb-4">Ile kosztuje pogrzeb w Łodzi w 2026 roku?</h2>

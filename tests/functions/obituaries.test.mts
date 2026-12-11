@@ -2,7 +2,7 @@
 // Run: npm run test:functions
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { esc, injectPage, renderDetail, detailHead, pathFor, plDayDate, renderHub, renderHomeObituaries } from '../../functions/_lib/obituaryHtml.ts'
+import { esc, injectPage, renderDetail, detailHead, pathFor, plDayDate, renderHub } from '../../functions/_lib/obituaryHtml.ts'
 import { toView, toListView, zonedDateTime, warsawOffset } from '../../functions/_lib/obituaryModel.ts'
 import { obituaryIcs, obituaryJson, obituaryJsonLd, obituaryMarkdown, mdText } from '../../functions/_lib/obituaryData.ts'
 import { matchCemetery, fold } from '../../functions/_lib/cemeteryMatch.ts'
@@ -14,10 +14,16 @@ import { onRequestGet as hubMd } from '../../functions/nekrologi-lodz.md.ts'
 import { onRequestGet as hubJson } from '../../functions/nekrologi-lodz.json.ts'
 import { onRequestGet as cemetery } from '../../functions/cmentarze-lodz/[slug].ts'
 import { onRequestGet as sitemap, withObituaries } from '../../functions/sitemap-nekrologi.xml.ts'
+import { onRequestGet as home } from '../../functions/index.ts'
+import { onRequestGet as homeMd } from '../../functions/index.md.ts'
+import { homeDayLabel, renderHome, upcomingForHome } from '../../functions/_lib/homeHtml.ts'
+import { ceremonyFinished, dayInPoland, nowInPoland } from '../../functions/_lib/obituaryModel.ts'
 
 const SHELL = '<!DOCTYPE html><html><head><title>Nekrolog | Nekrolog Łódź</title><meta name="description" content="Nekrolog"/><link rel="canonical" href="https://nekrolog-lodz.com/"/></head><body><main><div data-obituary-slot="detail" class="relative bg-[#10100f]"></div></main></body></html>'
 const HUB = '<!DOCTYPE html><html><head><title>Nekrologi Łódź</title></head><body><h1>Nekrologi Łódź</h1><div data-obituary-slot="hub" class="relative bg-[#10100f]"></div><p>poradnik</p></body></html>'
 const CEM = '<!DOCTYPE html><html><head><title>Cmentarz Doły</title></head><body><h1>Cmentarz Doły w Łodzi</h1><div data-obituary-slot="cemetery" class="bg-black/95"></div></body></html>'
+const HOME = '<!DOCTYPE html><html><head><title>Nekrolog Łódź – zakład pogrzebowy</title><link rel="canonical" href="https://nekrolog-lodz.com/"/></head><body><h1>Nekrolog Łódź – zakład pogrzebowy w Łodzi</h1><div data-obituary-slot="home" class="bg-black"></div><h2>Usługi pogrzebowe w Łodzi</h2></body></html>'
+const HOME_MD = '# Nekrolog Łódź – zakład pogrzebowy w Łodzi\n\nTreść strony.\n'
 const SITEMAP = '<?xml version="1.0"?><urlset><url><loc>https://nekrolog-lodz.com/nekrologi-lodz</loc></url></urlset>'
 
 const OB = {
@@ -45,6 +51,8 @@ function setup(routes: Record<string, Reply | 'throw'>) {
     return new Response(JSON.stringify(hit[1].body ?? {}), { status: hit[1].status })
   }) as typeof fetch
   const asset = (p: string) => {
+    if (p === '/') return new Response(HOME)
+    if (p === '/index.md') return new Response(HOME_MD)
     if (p === '/nekrologi-szablon') return new Response(SHELL)
     if (p === '/nekrologi-lodz') return new Response(HUB)
     if (p === '/cmentarze-lodz/doly') return new Response(CEM)
@@ -527,23 +535,105 @@ test('klepsydra as the KsięgaI API sends it (SVG redrawn from the saved layout)
   assert.ok(html.includes('width="1188"') && html.includes('height="840"'))
 })
 
-test('homepage: upcoming and latest are separate, ordered, limited and safely escaped', () => {
-  const first = toListView(ITEM)
-  const second = toListView(ITEM2)
-  const cancelled = { ...first, name: 'Odwołany test', status: 'cancelled' as const }
-  const old = { ...first, name: 'Dawny pogrzeb', funeralDate: '2026-12-01' }
-  const unknown = { ...first, name: 'Bez terminu', funeralDate: null }
-  const text = renderHomeObituaries({ upcoming: [second, old, cancelled, unknown, first], latest: [{ ...second, publishedAt: '2026-12-11T12:00:00Z' }, first], today: '2026-12-14', unavailable: false, missing: false })
-  assert.ok(text.includes('Nadchodzące pogrzeby') && text.includes('Najnowsze nekrologi'))
-  const upcoming = text.slice(0, text.indexOf('Najnowsze nekrologi'))
-  assert.ok(upcoming.indexOf(first.name) < upcoming.indexOf(second.name))
-  assert.ok(!upcoming.includes('Odwołany test') && !upcoming.includes('Dawny pogrzeb') && !upcoming.includes('Bez terminu'))
-  assert.equal((text.match(/Testowy Fikcyjny/g) ?? []).length, 2)
-  assert.ok(text.includes('action="/nekrologi-lodz"') && text.includes('name="q"'))
-  assert.ok(injectPage('<div data-obituary-slot="home"></div>', { slot: 'home', html: text }).includes(first.name))
+
+// ─── Homepage ────────────────────────────────────────────────────────────────────────────────────────────────
+
+test('homepage day headings: Dzisiaj, Jutro, then weekday and date; year only when it differs', () => {
+  assert.equal(homeDayLabel('2026-12-11', '2026-12-11'), 'Dzisiaj')
+  assert.equal(homeDayLabel('2026-12-12', '2026-12-11'), 'Jutro')
+  assert.equal(homeDayLabel('2026-12-13', '2026-12-11'), 'Niedziela, 13 grudnia')
+  assert.equal(homeDayLabel('2026-12-14', '2026-12-11'), 'Poniedziałek, 14 grudnia')
+  assert.equal(homeDayLabel('2027-01-04', '2026-12-31'), 'Poniedziałek, 4 stycznia 2027')
+  assert.equal(homeDayLabel('2027-01-01', '2026-12-31'), 'Jutro', 'tomorrow across the year boundary')
 })
-test('homepage: API outage is not represented as an empty schedule', () => {
-  const text = renderHomeObituaries({ upcoming: [], latest: [], today: '2026-12-14', unavailable: true, missing: false })
-  assert.ok(text.includes('chwilowo niedostępna'))
-  assert.ok(!text.includes('Nie ma obecnie zaplanowanych'))
+
+test('Europe/Warsaw clock: the date changes at Polish midnight, not UTC midnight; DST offsets', () => {
+  assert.deepEqual(nowInPoland(new Date('2026-12-11T23:30:00Z')), { date: '2026-12-12', minutes: 30 }, 'winter: UTC+1')
+  assert.deepEqual(nowInPoland(new Date('2026-07-01T22:15:00Z')), { date: '2026-07-02', minutes: 15 }, 'summer: UTC+2')
+  assert.equal(dayInPoland(0, new Date('2026-12-11T22:59:00Z')), '2026-12-11')
+})
+
+test('upcoming on the homepage: finished ceremonies drop out (2 h after the start), chronological, no time last in its day', () => {
+  const now = { date: '2026-12-11', minutes: 13 * 60 + 30 }
+  const mk = (slug: string, date: string | null, time: string | null) => toListView({ ...ITEM, slug, name: slug, ceremony: { date, time, location: null } })
+  const out = upcomingForHome([
+    mk('jutro-bez-godziny', '2026-12-12', null), mk('dzis-10', '2026-12-11', '10:00'), mk('dzis-12', '2026-12-11', '12:00'),
+    mk('jutro-9', '2026-12-12', '09:00'), mk('wczoraj', '2026-12-10', '15:00'), mk('bez-daty', null, null), mk('dzis-bez-godziny', '2026-12-11', null),
+  ], now)
+  assert.deepEqual(out.map((i) => i.slug), ['dzis-12', 'dzis-bez-godziny', 'jutro-9', 'jutro-bez-godziny'])
+  assert.equal(ceremonyFinished({ funeralDate: '2026-12-11', funeralTime: '11:30' }, now), true, 'exactly 2 h after the start')
+  assert.equal(ceremonyFinished({ funeralDate: '2026-12-11', funeralTime: '11:31' }, now), false)
+})
+
+test('homepage sections: grouped rows with church and cemetery, missing time said, initials when no portrait, limits, ItemList', () => {
+  const today = '2026-12-11'
+  const up = Array.from({ length: 10 }, (_, n) => toListView({ ...ITEM, slug: `osoba-${n}-2026-12-1${n < 5 ? 1 : 2}`, name: `Osoba <b>${n}</b> Testowa`, ceremony: { date: n < 5 ? '2026-12-11' : '2026-12-12', time: n === 0 ? null : `1${n}:00`, location: 'Kościół pw. Przykładowy' } }))
+  const latest = [toListView({ ...ITEM, photo: 'https://media.test/p.jpg' }), toListView({ ...ITEM2 })]
+  const html = renderHome({ today, upcoming: up, latest, unavailable: false })
+  assert.ok(html.includes('<h2 id="hm-up">Nadchodzące pogrzeby</h2>') && html.includes('<h2 id="hm-latest">Najnowsze nekrologi</h2>'))
+  assert.ok(html.includes('>Dzisiaj <span>· piątek, 11 grudnia</span></h3>') && html.includes('>Jutro <span>· sobota, 12 grudnia</span></h3>'))
+  assert.equal((html.match(/class="hm-row"/g) ?? []).length, 8, 'at most 8 upcoming on the homepage')
+  assert.ok(html.includes('Wszystkie nadchodzące pogrzeby (10)'))
+  assert.ok(html.includes('godzina<br>nie podana'))
+  assert.ok(html.includes('Kościół pw. Przykładowy · Cmentarz Doły w Łodzi'), 'church and the linked cemetery')
+  assert.ok(html.includes('Osoba &lt;b&gt;0&lt;/b&gt; Testowa') && !html.includes('<b>0</b>'))
+  assert.ok(html.includes('<img class="hm-thumb" src="https://media.test/p.jpg"'))
+  assert.ok(html.includes('<span class="hm-thumb hm-ph" aria-hidden="true">DO</span>'), 'initials, not a fake photo')
+  assert.ok(html.includes('action="/nekrologi-lodz"') && html.includes('name="q"'))
+  assert.ok(html.includes('>Zobacz wszystkie nekrologi</a>'))
+  const list = ld(html)
+  assert.equal(list['@type'], 'ItemList')
+  assert.ok(!JSON.stringify(list).includes('Event'), 'no Event markup for private ceremonies')
+  assert.equal(list.numberOfItems, 10, '8 upcoming + 2 latest, no duplicates')
+})
+
+test('homepage states: confirmed empty vs unavailable', () => {
+  const empty = renderHome({ today: '2026-12-11', upcoming: [], latest: [], unavailable: false })
+  assert.ok(empty.includes('Nie ma zaplanowanych pogrzebów z opublikowanym nekrologiem.') && empty.includes('Nie ma jeszcze opublikowanych nekrologów.'))
+  assert.ok(!empty.includes('application/ld+json'))
+  const down = renderHome({ today: '2026-12-11', upcoming: [], latest: [], unavailable: true })
+  assert.ok(down.includes('chwilowo niedostępna') && !down.includes('Nie ma zaplanowanych'))
+})
+
+const rel = (days: number) => dayInPoland(days)
+
+test('GET /: lists in the server HTML, query strings ignored (no redirect), API down without a cached copy → notice and no-store', async () => {
+  const items = [{ ...ITEM, ceremony: { date: rel(1), time: '11:00', location: 'Kaplica' } }]
+  const ok = setup({ 'sort=funeral_asc': { status: 200, body: { data: items, meta: {} } }, 'sort=published_desc': { status: 200, body: { data: items, meta: {} } } })
+  const res = await home(ok.ctx('https://nekrolog-lodz.com/?utm_source=test') as any)
+  assert.equal(res.status, 200)
+  const html = await res.text()
+  assert.ok(html.includes('data-obituary-slot="home" class="bg-black"><style>'))
+  assert.ok(html.includes('>Jutro <span>') && html.includes('href="/nekrologi-lodz/testowy-fikcyjny-2026-12-14"'))
+  assert.ok(html.includes('<link rel="canonical" href="https://nekrolog-lodz.com/"/>'), 'the static head stays')
+  assert.ok(ok.calls.some((c) => c.includes(`funeral_from=${rel(0)}`)), 'upcoming from today in Poland')
+  assert.equal(res.headers.get('cache-control'), 'public, max-age=60')
+
+  const down = setup({ 'sort=funeral_asc': 'throw', 'sort=published_desc': 'throw' })
+  const r2 = await home(down.ctx('https://nekrolog-lodz.com/') as any)
+  assert.equal(r2.status, 200)
+  assert.equal(r2.headers.get('cache-control'), 'no-store')
+  assert.ok((await r2.text()).includes('chwilowo niedostępna'))
+
+  const missing = setup({})
+  const r3 = await home(missing.ctx('https://nekrolog-lodz.com/') as any)
+  assert.equal(await r3.text(), HOME, 'no channel: the static page as it is')
+
+  const other = setup({})
+  const r4 = await home({ ...other.ctx('https://nekrolog-lodz.com/kontakt'), next: async () => new Response('static') } as any)
+  assert.equal(await r4.text(), 'static', 'only / is handled')
+})
+
+test('GET /index.md: the static copy plus the live lists; API down → the static copy, not cached', async () => {
+  const items = [{ ...ITEM, ceremony: { date: rel(1), time: '11:00', location: 'Kaplica' } }]
+  const ok = setup({ 'sort=funeral_asc': { status: 200, body: { data: items, meta: {} } }, 'sort=published_desc': { status: 200, body: { data: items, meta: {} } } })
+  const res = await homeMd(ok.ctx('https://nekrolog-lodz.com/index.md') as any)
+  const md = await res.text()
+  assert.ok(md.startsWith('# Nekrolog Łódź – zakład pogrzebowy w Łodzi'))
+  assert.ok(md.includes('## Nadchodzące pogrzeby\n\n- [Testowy Fikcyjny](https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14)'))
+  assert.equal(res.headers.get('x-robots-tag'), 'noindex')
+  const down = setup({ 'sort=funeral_asc': 'throw', 'sort=published_desc': 'throw' })
+  const r2 = await homeMd(down.ctx('https://nekrolog-lodz.com/index.md') as any)
+  assert.equal(await r2.text(), HOME_MD)
+  assert.equal(r2.headers.get('cache-control'), 'no-store')
 })

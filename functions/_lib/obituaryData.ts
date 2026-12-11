@@ -133,13 +133,16 @@ export function obituaryMarkdown(v: ObituaryView): string {
     `- Wszystkie nekrologi: ${SITE}${BASE_PATH}\n`
 }
 
-export function listMarkdown(p: { title: string; intro: string; sections: Array<{ title: string; items: ListView[] }>; canonical: string }): string {
-  const item = (i: ListView) =>
+/** One Markdown list line: linked name, death line, funeral date and time, status, cemetery page or place. */
+export const mdListItem = (i: ListView) =>
     `- [${mdText(i.name)}](${SITE}${i.path})` +
     (i.deathLine ? ` — ${mdText(i.deathLine)}` : '') +
     (i.funeralDate ? `; pogrzeb ${plDayDate(i.funeralDate)}${i.funeralTime ? `, godz. ${i.funeralTime}` : ''}` : '') +
     (i.status !== 'scheduled' ? ` (${STATUS_LABEL[i.status].toLowerCase()})` : '') +
     (i.cemetery ? `, [${mdText(i.cemetery.name)}](${SITE}${i.cemetery.path})` : i.place ? `, ${mdText(i.place)}` : '')
+
+export function listMarkdown(p: { title: string; intro: string; sections: Array<{ title: string; items: ListView[] }>; canonical: string }): string {
+  const item = mdListItem
   return `# ${p.title}\n\n${p.intro}\n\n` +
     p.sections.map((s) => `## ${s.title}\n\n${s.items.length ? s.items.map(item).join('\n') : 'Brak opublikowanych nekrologów.'}\n`).join('\n') +
     `\n## Źródło\n\n- Wydawca: [${SITE_NAME}](${SITE}/)\n- Adres kanoniczny: ${p.canonical}\n`

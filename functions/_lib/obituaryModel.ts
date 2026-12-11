@@ -375,6 +375,10 @@ export interface ListView {
   status: PublicStatus
   photo: string | null
   publishedAt: string | null
+  /** Church or chapel when the ceremony is not at the cemetery itself. */
+  ceremonyPlace: string | null
+  /** Cemetery as linked (page name) or as published. */
+  cemeteryName: string | null
 }
 
 export function toListView(i: ListItem): ListView {
@@ -393,5 +397,31 @@ export function toListView(i: ListItem): ListView {
     status: publicStatus(i.ceremony.status),
     photo: mediaUrl(i.photo as { url: string } | string | null),
     publishedAt: i.published_at ?? null,
+    ceremonyPlace: (() => {
+      const loc = clean(i.ceremony.location)
+      const cem = clean(i.cemetery)
+      return loc && !(cem && same(loc, cem)) ? loc : null
+    })(),
+    cemeteryName: cemetery?.name ?? clean(i.cemetery),
   }
+}
+
+/** Date (YYYY-MM-DD) and minutes since midnight in Poland. */
+export function nowInPoland(now = new Date()): { date: string; minutes: number } {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now)
+  const h = Number(parts.find((x) => x.type === 'hour')?.value ?? 0)
+  const m = Number(parts.find((x) => x.type === 'minute')?.value ?? 0)
+  return { date: dayInPoland(0, now), minutes: h * 60 + m }
+}
+
+/** Minutes a ceremony stays in "upcoming" after its start time (it is still under way). */
+export const CEREMONY_GRACE_MIN = 120
+
+/** A ceremony from an earlier day, or today's whose start was more than CEREMONY_GRACE_MIN ago. */
+export function ceremonyFinished(i: Pick<ListView, 'funeralDate' | 'funeralTime'>, now: { date: string; minutes: number }): boolean {
+  if (!i.funeralDate) return false
+  if (i.funeralDate < now.date) return true
+  if (i.funeralDate > now.date || !i.funeralTime) return false
+  const [h, m] = i.funeralTime.split(':').map(Number)
+  return h * 60 + m + CEREMONY_GRACE_MIN <= now.minutes
 }

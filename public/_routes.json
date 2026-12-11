@@ -2,6 +2,7 @@
   "version": 1,
   "include": [
     "/",
+    "/index.md",
     "/nekrologi-lodz",
     "/nekrologi-lodz.md",
     "/nekrologi-lodz.json",

@@ -1,7 +1,8 @@
-// Data for the obituary directory (/nekrologi-lodz and its .md / .json copies) and the cemetery pages.
+// Data for the obituary directory (/nekrologi-lodz and its .md / .json copies), the cemetery pages and the homepage.
 // One loader, so the HTML, Markdown and JSON show the same lists.
 import { listObituaries, type ObituaryEnv } from './obituaryApi'
-import { dayInPoland, toListView, type ListView } from './obituaryModel'
+import { dayInPoland, nowInPoland, toListView, type ListView } from './obituaryModel'
+import { HOME_LATEST_LIMIT, upcomingForHome, type HomeData } from './homeHtml'
 import { cemeteryOptions } from './cemeteryMatch'
 import type { DayFilter, HubFilters } from './obituaryHtml'
 
@@ -83,4 +84,21 @@ export async function loadCemetery(env: ObituaryEnv, slug: string, now = new Dat
   const seen = new Set(upcoming.map((i) => i.slug))
   const recent = latest.data.map(toListView).filter((i) => i.cemetery?.slug === slug && !seen.has(i.slug)).slice(0, 10)
   return { upcoming, recent }
+}
+
+/** Homepage lists: upcoming (not finished, chronological) and the latest published. `missing`: no channel yet. */
+export async function loadHome(env: ObituaryEnv, now = new Date()): Promise<HomeData & { missing: boolean }> {
+  const clock = nowInPoland(now)
+  const [up, latest] = await Promise.all([
+    listObituaries(env, { sort: 'funeral_asc', funeral_from: clock.date, limit: '30' }),
+    listObituaries(env, { sort: 'published_desc', limit: String(HOME_LATEST_LIMIT) }),
+  ])
+  if (up.kind === 'missing' && latest.kind === 'missing') return { today: clock.date, upcoming: [], latest: [], unavailable: false, missing: true }
+  return {
+    today: clock.date,
+    upcoming: up.kind === 'ok' ? upcomingForHome(up.data.map(toListView), clock) : [],
+    latest: latest.kind === 'ok' ? latest.data.map(toListView) : [],
+    unavailable: up.kind !== 'ok' || latest.kind !== 'ok',
+    missing: false,
+  }
 }

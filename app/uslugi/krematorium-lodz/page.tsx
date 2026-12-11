@@ -268,7 +268,7 @@ export default function KrematoriumPage() {
         </div>
       </div>
 
-      <div className="mt-10 text-gray-300 px-4 sm:px-0">
+      <div id="pogrzeb-urnowy" className="mt-10 scroll-mt-24 text-gray-300 px-4 sm:px-0">
         <h2 className="text-2xl font-playfair text-white mb-3">Gdzie trafia urna? Przepisy w skrócie</h2>
         <p>
           Według obecnych przepisów prochy chowa się na cmentarzu – w grobie (także dochowując urnę do grobu
