@@ -24,13 +24,13 @@ export default function HomePageClient() {
       <section id="home" className="relative isolate overflow-hidden pt-20">
         <div aria-hidden className="absolute inset-0 -z-20 bg-cover bg-center" style={{ backgroundImage: `url(${IMAGES.church})` }} />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/90 to-black/55" />
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24 lg:py-28">
+        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 md:py-24 lg:py-28">
           <div className="max-w-3xl">
             <p className="mb-4 text-sm font-medium tracking-wide text-primary">Rodzinny zakład pogrzebowy od {BUSINESS_INFO.foundedYear} roku</p>
             <h1 className="font-playfair text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">Nekrolog Łódź – zakład pogrzebowy w Łodzi</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-gray-200 md:text-xl">Pomożemy Państwu zorganizować pogrzeb i dopełnić formalności. Jesteśmy dostępni przez całą dobę, również w niedziele i święta.</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a href={phone} data-phone-location="hero" className={primaryButton}><Phone className="h-5 w-5" aria-hidden /> 602 274 661 · 24/7</a>
+              <a href={phone} data-phone-location="hero" className={primaryButton.replace("inline-flex", "hidden md:inline-flex")}><Phone className="h-5 w-5" aria-hidden /> 602 274 661 · 24/7</a>
               <Link href="/poradnik/co-zrobic-po-smierci" className={secondaryButton}>Co zrobić po śmierci bliskiej osoby?</Link>
             </div>
             <p className="mt-5 text-sm text-gray-300">Pogrzeb bez zaliczki · Łódź i okolice · ul. Legionów 48</p>
