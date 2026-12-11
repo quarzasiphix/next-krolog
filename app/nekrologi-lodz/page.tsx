@@ -5,16 +5,16 @@ import { SITE_URL } from '@/lib/constants'
 import FAQSchema from '@/components/structured-data/FAQSchema'
 import BreadcrumbSchema from '@/components/structured-data/BreadcrumbSchema'
 import { BreadcrumbController } from '@/components/breadcrumb-context'
-import LiveObituaryBoard from '@/components/LiveObituaryBoard'
+import ObituarySlot from '@/components/ObituarySlot'
 
 const APP_URL = 'https://klepsydra.nekrolog-lodz.com'
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'Nekrologi Łódź – Ogłoszenia Pogrzebowe i Klepsydry | Nekrolog Łódź',
+    absolute: 'Nekrologi Łódź – najnowsze nekrologi i pogrzeby | Nekrolog Łódź',
   },
   description:
-    'Aktualne nekrologi w Łodzi i okolicach. Wyszukaj osobę zmarłą, sprawdź datę, godzinę i miejsce pogrzebu. Informacje o cmentarzach i bezpłatny generator klepsydry.',
+    'Najnowsze nekrologi i informacje o uroczystościach pogrzebowych w Łodzi i okolicach. Nadchodzące pogrzeby, wyszukiwarka po nazwisku, archiwum nekrologów i cmentarze.',
   keywords: [
     'nekrologi łódź',
     'łódź nekrologi',
@@ -79,6 +79,15 @@ const cemeteryLinks: [string, string][] = [
   ['Cmentarz na Kurczakach', '/cmentarze-lodz/kurczaki'],
 ]
 
+const helpLinks: [string, string][] = [
+  ['Co zrobić po śmierci bliskiej osoby', '/poradnik/co-zrobic-po-smierci'],
+  ['Organizacja pogrzebu w Łodzi', '/pogrzeb-lodz'],
+  ['Kremacja w Łodzi', '/uslugi/krematorium-lodz'],
+  ['Sprowadzenie zmarłego z zagranicy', '/uslugi/sprowadzenie-zwlok-z-zagranicy'],
+  ['Zasiłek pogrzebowy ZUS', '/zus-zasilek-pogrzebowy-lodz'],
+  ['Kontakt z zakładem pogrzebowym', '/kontakt'],
+]
+
 export default function NekrologiLodzPage() {
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -92,6 +101,7 @@ export default function NekrologiLodzPage() {
     isPartOf: { '@id': `${SITE_URL}/#website` },
     about: { '@id': `${SITE_URL}/#funeral-home` },
     dateModified: '2026-12-11',
+    // The live list (CollectionPage + ItemList) is added by the Function inside the hub slot.
   }
 
   return (
@@ -102,16 +112,15 @@ export default function NekrologiLodzPage() {
       <BreadcrumbController overrides={[{ segment: 'nekrologi-lodz', label: 'Nekrologi Łódź' }]} />
 
       <div className="relative bg-[#10100f]">
-        <section className="mx-auto max-w-[65rem] px-5 pb-6 pt-10 md:pt-14">
-          <p className="mb-3 text-xs font-medium uppercase tracking-[0.16em] text-[#d7ba78]">Ogłoszenia pogrzebowe</p>
+        <section className="mx-auto max-w-[60rem] px-5 pb-5 pt-10 md:pt-12">
           <h1 className="font-playfair text-4xl font-normal leading-tight text-[#f5f2eb] md:text-5xl">Nekrologi Łódź</h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#b8b6b0] md:text-lg">
-            Znajdź nekrolog i sprawdź datę, godzinę oraz miejsce pożegnania bliskiej osoby.
+          <p className="mt-3 max-w-2xl text-lg leading-relaxed text-[#c9c5bc]">
+            Najnowsze nekrologi i informacje o uroczystościach pogrzebowych w Łodzi i okolicach.
           </p>
         </section>
 
-        {/* Server-injected board remains indexable; client revalidates it after hydration. */}
-        <LiveObituaryBoard />
+        {/* functions/nekrologi-lodz/index.ts fills this slot in the first response (filters, upcoming, latest). */}
+        <ObituarySlot name="hub" className="relative bg-[#10100f]" />
 
         <section className="mx-auto max-w-[65rem] border-t border-white/10 px-5 py-10 md:py-12">
           <div className="grid gap-8 md:grid-cols-2 md:gap-12">
@@ -143,6 +152,17 @@ export default function NekrologiLodzPage() {
               </ul>
             </div>
           </div>
+        </section>
+
+        <section className="mx-auto max-w-[65rem] border-t border-white/10 px-5 py-10 md:py-12" aria-labelledby="pomoc">
+          <h2 id="pomoc" className="mb-3 font-playfair text-2xl text-[#f5f2eb]">Pomoc po śmierci bliskiej osoby</h2>
+          <ul className="grid gap-x-8 sm:grid-cols-2">
+            {helpLinks.map(([label, href]) => (
+              <li key={href}>
+                <Link href={href} className="flex min-h-11 items-center text-base text-[#e2ded6] underline underline-offset-4 hover:text-[#d7ba78]">{label}</Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="mx-auto max-w-[65rem] border-t border-white/10 px-5 py-10 md:py-12">

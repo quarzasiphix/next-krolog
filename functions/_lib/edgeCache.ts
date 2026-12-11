@@ -1,7 +1,7 @@
 // Edge cache for obituary pages: a fresh copy for 60 s, plus a "last good" copy used only when the KsięgaI API is
 // down. A withdrawn obituary (410) deletes its last good copy, so it is never served again.
 const FRESH = 60
-const LAST_GOOD = 86400
+const LAST_GOOD = 6 * 3600
 
 type CacheLike = { match(k: Request): Promise<Response | undefined>; put(k: Request, r: Response): Promise<void>; delete(k: Request): Promise<boolean> }
 const cache = (): CacheLike | null => (typeof caches !== 'undefined' ? ((caches as unknown as { default: CacheLike }).default ?? null) : null)

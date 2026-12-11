@@ -8,7 +8,9 @@ type Ctx = { request: Request; env: ObituaryEnv }
 /** Adds <url> entries before </urlset>. Exported for tests. */
 export function withObituaries(xml: string, items: Array<{ slug: string; lastmod: string | null }>): string {
   if (!items.length || !xml.includes('</urlset>')) return xml
-  const urls = items
+  // The archive is listed only once something is published (an empty archive is noindex).
+  const archive = `<url><loc>${SITE}/nekrologi-lodz/archiwum</loc></url>`
+  const urls = archive + items
     .filter((i) => pathFor(i.slug) !== '/nekrologi-lodz')
     .map((i) => `<url><loc>${esc(`${SITE}${pathFor(i.slug)}`)}</loc>${i.lastmod ? `<lastmod>${esc(i.lastmod)}</lastmod>` : ''}</url>`)
     .join('')

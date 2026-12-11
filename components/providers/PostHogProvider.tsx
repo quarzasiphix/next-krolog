@@ -18,10 +18,16 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
           // Obituary URLs contain the deceased's name: report them as /nekrologi-lodz/:slug (docs/KSIEGAI-OBITUARIES.md §6).
           before_send: (event) => {
             if (!event) return event
+            // No names of the deceased in analytics: obituary slugs and searched names are masked.
             const mask = (v: unknown) =>
-              typeof v === 'string' ? v.replace(/(\/nekrologi-lodz\/)[^/?#]+/g, '$1:slug') : v
-            for (const k of ['$current_url', '$pathname', '$referrer', '$initial_current_url', '$initial_pathname']) {
+              typeof v === 'string'
+                ? v.replace(/(\/nekrologi-lodz\/)(?!archiwum\b)[^/?#]+/g, '$1:slug').replace(/([?&]q=)[^&#]*/g, '$1:q')
+                : v
+            for (const k of ['$current_url', '$pathname', '$referrer', '$initial_current_url', '$initial_pathname', '$prev_pageview_pathname']) {
               if (event.properties && k in event.properties) event.properties[k] = mask(event.properties[k])
+            }
+            if (event.properties && typeof event.properties.title === 'string' && /\/nekrologi-lodz\/(?!archiwum\b)/.test(String(event.properties.$pathname ?? ''))) {
+              event.properties.title = 'Nekrolog'
             }
             return event
           },

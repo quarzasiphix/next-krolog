@@ -7,6 +7,7 @@ import { SITE_URL, BUSINESS_INFO } from '@/lib/constants'
 import { cemeteries, cemeterySlugs, getCemetery, type Cemetery } from '@/lib/cemeteries'
 import FAQSchema from '@/components/structured-data/FAQSchema'
 import BreadcrumbSchema from '@/components/structured-data/BreadcrumbSchema'
+import ObituarySlot from '@/components/ObituarySlot'
 
 export function generateStaticParams() {
   return cemeterySlugs.map((slug) => ({ slug }))
@@ -301,6 +302,9 @@ export default async function CemeteryPage({
           </div>
         </div>
       </section>
+
+      {/* Funerals published for this cemetery: filled by functions/cmentarze-lodz/[slug].ts, empty when there are none. */}
+      <ObituarySlot name="cemetery" className="bg-black/95" />
 
       {/* Key facts — primary extraction target for search engines and AI assistants */}
       <section className="py-10 bg-black/95">

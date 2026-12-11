@@ -1,27 +1,38 @@
-// Pages Functions for KsięgaI obituaries, with a mocked API and ASSETS. Fictional data only.
-// Run: node --import ./tests/functions/resolve-ts.mjs --test tests/functions/
+// Pages Functions for KsięgaI obituaries, with a mocked API and ASSETS. Fictional data only (public repository).
+// Run: npm run test:functions
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { esc, injectPage, renderDetail, detailHead, pathFor, plDayDate, renderHub } from '../../functions/_lib/obituaryHtml.ts'
+import { toView, toListView, zonedDateTime, warsawOffset } from '../../functions/_lib/obituaryModel.ts'
+import { obituaryIcs, obituaryJson, obituaryJsonLd, obituaryMarkdown, mdText } from '../../functions/_lib/obituaryData.ts'
+import { matchCemetery, fold } from '../../functions/_lib/cemeteryMatch.ts'
+import { readFilters } from '../../functions/_lib/hub.ts'
 import { onRequestGet as detail } from '../../functions/nekrologi-lodz/[slug].ts'
 import { onRequestGet as hub } from '../../functions/nekrologi-lodz/index.ts'
+import { onRequestGet as archive } from '../../functions/nekrologi-lodz/archiwum.ts'
+import { onRequestGet as hubMd } from '../../functions/nekrologi-lodz.md.ts'
+import { onRequestGet as hubJson } from '../../functions/nekrologi-lodz.json.ts'
+import { onRequestGet as cemetery } from '../../functions/cmentarze-lodz/[slug].ts'
 import { onRequestGet as sitemap, withObituaries } from '../../functions/sitemap-nekrologi.xml.ts'
 
-const SHELL = '<!DOCTYPE html><html><head><title>Nekrolog | Nekrolog Łódź</title><meta name="description" content="Nekrolog"/><meta name="robots" content="noindex, follow"/></head><body><main><div data-obituary-slot="detail"></div></main></body></html>'
-const HUB = '<!DOCTYPE html><html><head><title>Nekrologi Łódź</title></head><body><h1>Nekrologi Łódź</h1><div data-obituary-slot="hub" class="bg-black/95"></div><p>poradnik</p></body></html>'
+const SHELL = '<!DOCTYPE html><html><head><title>Nekrolog | Nekrolog Łódź</title><meta name="description" content="Nekrolog"/><link rel="canonical" href="https://nekrolog-lodz.com/"/></head><body><main><div data-obituary-slot="detail" class="relative bg-[#10100f]"></div></main></body></html>'
+const HUB = '<!DOCTYPE html><html><head><title>Nekrologi Łódź</title></head><body><h1>Nekrologi Łódź</h1><div data-obituary-slot="hub" class="relative bg-[#10100f]"></div><p>poradnik</p></body></html>'
+const CEM = '<!DOCTYPE html><html><head><title>Cmentarz Doły</title></head><body><h1>Cmentarz Doły w Łodzi</h1><div data-obituary-slot="cemetery" class="bg-black/95"></div></body></html>'
 const SITEMAP = '<?xml version="1.0"?><urlset><url><loc>https://nekrolog-lodz.com/nekrologi-lodz</loc></url></urlset>'
 
 const OB = {
   id: 'a1b2c3d4e5f6', slug: 'testowy-fikcyjny-2026-12-14', url: 'https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14',
   canonical_url: 'https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14',
   person: { display_name: 'Testowy <script>alert(1)</script> Fikcyjny', first_name: 'Testowy', last_name: 'Fikcyjny', maiden_name: null, death_date: '2026-12-08', age: 85, age_text: 'w wieku 85 lat', died_verb: 'zmarł' },
-  ceremony: { date: '2026-12-14', time: '11:00', kind: null, location: 'Kaplica "Przykładowa" & S-ka', location_address: null, start_location: null, extra: null },
-  burial: { cemetery: 'Cmentarz Testowy', cemetery_address: null, city: 'Łódź', kind: null },
+  ceremony: { date: '2026-12-14', time: '11:00', kind: 'religious', location: 'Kaplica "Przykładowa" & S-ka', location_address: 'ul. Testowa 1, Łódź', start_location: null, extra: null },
+  burial: { cemetery: 'Cmentarz komunalny Doły', cemetery_address: null, city: 'Łódź', kind: null },
   texts: { intro: null, body: 'Linia 1\n\nLinia <b>2</b>', family_message: 'Pogrążona w smutku rodzina', closing: null },
   presentation: { style: 'religious', symbol: 'cross' },
   business: { name: 'Zakład Testowy', phone: '+48 600 000 000', url: 'https://example.test' },
   robots: { index: true }, published_at: '2026-12-10T10:00:00Z', updated_at: '2026-12-10T10:00:00Z',
 }
+const ITEM = { id: 'a1b2c3d4e5f6', slug: 'testowy-fikcyjny-2026-12-14', url: OB.url, name: 'Testowy Fikcyjny', death_date: '2026-12-08', age: 85, died_verb: 'zmarł', ceremony: { date: '2026-12-14', time: '11:00', location: 'Kaplica' }, cemetery: 'Cmentarz Doły', city: 'Łódź', published_at: '2026-12-10T10:00:00Z' }
+const ITEM2 = { ...ITEM, id: 'b2', slug: 'druga-osoba-2026-12-15', name: 'Druga Osoba', cemetery: 'Cmentarz Zarzew', ceremony: { date: '2026-12-15', time: '13:00', location: null } }
 
 type Reply = { status: number; body?: unknown }
 function setup(routes: Record<string, Reply | 'throw'>) {
@@ -33,236 +44,443 @@ function setup(routes: Record<string, Reply | 'throw'>) {
     if (hit[1] === 'throw') throw new Error('network down')
     return new Response(JSON.stringify(hit[1].body ?? {}), { status: hit[1].status })
   }) as typeof fetch
+  const asset = (p: string) => {
+    if (p === '/nekrologi-szablon') return new Response(SHELL)
+    if (p === '/nekrologi-lodz') return new Response(HUB)
+    if (p === '/cmentarze-lodz/doly') return new Response(CEM)
+    if (p === '/sitemap-nekrologi.xml') return new Response(SITEMAP, { headers: { 'content-type': 'application/xml' } })
+    return new Response('<html>404</html>', { status: 404 })
+  }
   const env = {
     OBITUARY_API_BASE: 'https://api.test/v1/public/obituaries',
-    ASSETS: {
-      fetch: async (r: Request | string) => {
-        const p = new URL(typeof r === 'string' ? r : r.url).pathname
-        if (p === '/nekrologi-szablon') return new Response(SHELL)
-        if (p === '/nekrologi-lodz') return new Response(HUB)
-        if (p === '/sitemap-nekrologi.xml') return new Response(SITEMAP, { headers: { 'content-type': 'application/xml' } })
-        return new Response('<html>404</html>', { status: 404 })
-      },
-    },
+    ASSETS: { fetch: async (r: Request | string) => asset(new URL(typeof r === 'string' ? r : r.url).pathname) },
   }
-  const waits: Promise<unknown>[] = []
-  return { env, calls, ctx: (url: string, params: Record<string, string> = {}) => ({ request: new Request(url), env, params, waitUntil: (p: Promise<unknown>) => { waits.push(p) } }) }
+  return {
+    env, calls,
+    ctx: (url: string, params: Record<string, string> = {}) => ({
+      request: new Request(url), env, params, waitUntil: () => {},
+      next: async () => asset(new URL(url).pathname),
+    }),
+  }
 }
+const D = 'https://nekrolog-lodz.com/nekrologi-lodz/'
+const ld = (html: string) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1])
 
-test('escaping: names, places and texts never become markup', () => {
-  const html = renderDetail(OB)
+// ─── Templates and model ─────────────────────────────────────────────────────────────────────────────────────
+
+test('escaping: names, places and texts never become markup, in HTML and Markdown', () => {
+  const v = toView(OB)
+  const html = renderDetail(v)
   assert.ok(!html.includes('<script>alert(1)'))
   assert.ok(html.includes('Testowy &lt;script&gt;alert(1)&lt;/script&gt; Fikcyjny'))
   assert.ok(html.includes('Kaplica &quot;Przykładowa&quot; &amp; S-ka'))
   assert.ok(html.includes('Linia &lt;b&gt;2&lt;/b&gt;'))
   assert.equal(esc(`<a href='x'>`), '&lt;a href=&#39;x&#39;&gt;')
-  const head = detailHead(OB)
+  const head = detailHead(v)
   assert.ok(!head.extra.includes('</script><'), 'JSON-LD cannot close its script tag early')
   assert.ok(head.extra.includes('\\u003cscript'))
+  assert.ok(!obituaryMarkdown(v).includes('<script>'))
+  assert.equal(mdText('[x](javascript:1)'), '\\[x\\](javascript:1)')
 })
 
-test('injection keeps $ patterns literal and replaces head tags', () => {
+test('injection keeps $ patterns literal and replaces head tags once', () => {
   const page = injectPage(SHELL, { slot: 'detail', html: '<p>$& $1</p>', head: { title: 'A $& B', description: 'd', canonical: 'https://x/y', robots: 'index, follow', extra: '' } })
   assert.ok(page.includes('<p>$& $1</p>'))
   assert.ok(page.includes('<title>A $&amp; B</title>'))
   assert.equal((page.match(/name="robots"/g) ?? []).length, 1)
-  assert.ok(page.includes('content="index, follow"'))
+  assert.equal((page.match(/rel="canonical"/g) ?? []).length, 1)
+  assert.ok(page.includes('<link rel="canonical" href="https://x/y">'))
 })
 
-test('paths and dates', () => {
+test('paths, dates and the Warsaw time zone', () => {
   assert.equal(pathFor('jan-kowalski-2026-12-14'), '/nekrologi-lodz/jan-kowalski-2026-12-14')
   assert.equal(pathFor('javascript:alert(1)'), '/nekrologi-lodz')
   assert.equal(plDayDate('2026-12-14'), 'poniedziałek, 14 grudnia 2026')
+  assert.equal(warsawOffset('2026-12-14'), '+01:00')
+  assert.equal(warsawOffset('2026-07-14'), '+02:00')
+  assert.equal(zonedDateTime('2026-12-14', '11:00:00'), '2026-12-14T11:00:00+01:00')
+  assert.equal(zonedDateTime('2026-12-14', null), '2026-12-14')
 })
 
-test('detail 200: obituary in the shell, canonical, cache, security headers', async () => {
+test('cemetery matching: diacritics optional, ambiguous or unknown names stay unlinked', () => {
+  assert.equal(fold('Cmentarz Doły, Łódź'), 'cmentarz doly lodz')
+  assert.equal(matchCemetery('Cmentarz komunalny Doły')?.slug, 'doly')
+  assert.equal(matchCemetery('cmentarz na Zarzewie')?.slug, 'zarzew')
+  assert.equal(matchCemetery('Cmentarz Szczecińska')?.slug, 'komunalny-polnocny')
+  assert.equal(matchCemetery('Cmentarz ewangelicki'), null)
+  assert.equal(matchCemetery('Doły albo Zarzew'), null)
+  assert.equal(matchCemetery(null), null)
+})
+
+test('stages: ceremony and burial in different places are separate; no burial time or date is invented', () => {
+  const v = toView(OB)
+  assert.deepEqual(v.stages.map((s) => s.label), ['Uroczystość pogrzebowa', 'Pochówek'])
+  assert.equal(v.stages[0].start, '2026-12-14T11:00:00+01:00')
+  assert.equal(v.stages[1].date, null)
+  assert.equal(v.stages[1].time, null)
+  assert.equal(v.stages[1].cemetery?.slug, 'doly')
+  const html = renderDetail(v)
+  assert.ok(html.includes('href="/cmentarze-lodz/doly"'), 'cemetery links to its page')
+  assert.equal((html.match(/google\.com\/maps\/search/g) ?? []).length, 2, 'each place has its own map link')
+  assert.ok(html.includes('<time datetime="2026-12-14T11:00:00+01:00">'))
+})
+
+test('stages: a ceremony at the cemetery is one stage with its date and time', () => {
+  const v = toView({ ...OB, ceremony: { ...OB.ceremony, location: 'Cmentarz komunalny Doły', location_address: null } })
+  assert.deepEqual(v.stages.map((s) => [s.label, s.date, s.time]), [['Uroczystość pogrzebowa i pochówek', '2026-12-14', '11:00']])
+})
+
+test('stages: a multi-stage schedule from the API is shown in order, each with its own place', () => {
+  const v = toView({ ...OB, schedule: [
+    { kind: 'mass', date: '2026-12-14', time: '10:00', place: 'Kościół Testowy', address: 'ul. Kościelna 1' },
+    { kind: 'departure', date: '2026-12-14', time: '11:30', place: 'Kaplica cmentarna' },
+    { kind: 'burial', date: '2026-12-14', time: '12:00', place: null, cemetery_slug: 'zarzew' },
+  ] })
+  assert.deepEqual(v.stages.map((s) => s.label), ['Msza święta', 'Wyprowadzenie z kaplicy', 'Pochówek'])
+  assert.equal(v.stages[2].cemetery?.slug, 'zarzew')
+  const html = renderDetail(v)
+  assert.ok(html.indexOf('Msza święta') < html.indexOf('Pochówek'))
+  assert.ok(html.includes('Cmentarz Zarzew w Łodzi'))
+  const events = (obituaryJsonLd(v) as { '@graph': Array<{ '@type': unknown }> })['@graph'].filter((n) => n['@type'] === 'Event')
+  assert.equal(events.length, 3)
+})
+
+test('postponed and cancelled ceremonies are labelled in every representation', () => {
+  const v = toView({ ...OB, ceremony: { ...OB.ceremony, status: 'cancelled', note: 'Uroczystość odwołana na prośbę rodziny.' } })
+  assert.ok(renderDetail(v).includes('Uroczystość odwołana'))
+  assert.ok(!renderDetail(v).includes('Dodaj do kalendarza'), 'no calendar for a cancelled ceremony')
+  assert.equal(obituaryJson(v).data.funeral.status, 'cancelled')
+  assert.ok(obituaryMarkdown(v).includes('**Uroczystość odwołana.**'))
+  const g = (obituaryJsonLd(v) as { '@graph': Array<Record<string, unknown>> })['@graph']
+  assert.ok(g.filter((n) => n['@type'] === 'Event').every((e) => e.eventStatus === 'https://schema.org/EventCancelled'))
+  assert.equal(obituaryIcs(v), null)
+  // Internal workflow states never reach the page: anything unknown is "scheduled".
+  assert.equal(toView({ ...OB, ceremony: { ...OB.ceremony, status: 'awaiting_invoice' } }).status, 'scheduled')
+})
+
+test('incomplete notices: no invented dates, symbols, places or empty fields', () => {
+  const v = toView({
+    ...OB, presentation: { style: 'secular', symbol: null }, person: { ...OB.person, death_date: null, age: null, age_text: null },
+    ceremony: { date: null, time: null, kind: null, location: null, location_address: null, start_location: null, extra: null },
+    burial: { cemetery: null, cemetery_address: null, city: null, kind: null },
+    texts: { intro: null, body: null, family_message: null, closing: null },
+  })
+  const html = renderDetail(v)
+  assert.ok(html.includes('Rodzina nie podała jeszcze szczegółów uroczystości.'))
+  assert.ok(!html.includes('✝'))
+  assert.ok(!html.includes('google.com/maps/search'))
+  assert.ok(!html.includes('Dodaj do kalendarza'))
+  assert.ok(!html.includes('<img'), 'no photo placeholder')
+  assert.ok(!html.includes('undefined') && !html.includes('null'))
+  const md = obituaryMarkdown(v)
+  assert.ok(!md.includes('Data śmierci') && !md.includes('Godzina'))
+  assert.equal(obituaryIcs(v), null)
+})
+
+test('photo and klepsydra only from https URLs', () => {
+  const v = toView({ ...OB, photo: { url: 'https://media.test/p.jpg', alt: null }, klepsydra: 'javascript:alert(1)' })
+  assert.equal(v.photo?.url, 'https://media.test/p.jpg')
+  assert.equal(v.klepsydraUrl, null)
+  assert.ok(renderDetail(v).includes('<img class="ob-photo" src="https://media.test/p.jpg"'))
+  assert.ok(!renderDetail(v).includes('Zobacz klepsydrę'))
+})
+
+test('JSON-LD: valid JSON, connected @ids, Person with death date, no birth date unless published', () => {
+  const data = obituaryJsonLd(toView(OB)) as { '@graph': Array<Record<string, any>> }
+  const byType = (t: string) => data['@graph'].find((n) => n['@type'] === t)!
+  const person = byType('Person')
+  assert.equal(person.deathDate, '2026-12-08')
+  assert.equal(person.birthDate, undefined)
+  assert.equal(byType('Article').about['@id'], person['@id'])
+  assert.equal(byType('WebPage').mainEntity['@id'], byType('Article')['@id'])
+  const ev = data['@graph'].filter((n) => n['@type'] === 'Event')
+  assert.equal(ev.length, 1, 'the burial stage has no date, so it is not an event')
+  assert.equal(ev[0].startDate, '2026-12-14T11:00:00+01:00')
+  assert.equal(ev[0].about['@id'], person['@id'])
+})
+
+test('HTML, Markdown, JSON and JSON-LD carry the same facts', () => {
+  const v = toView({ ...OB, person: { ...OB.person, display_name: 'Testowy Fikcyjny' } })
+  const json = obituaryJson(v).data
+  const md = obituaryMarkdown(v)
+  const html = renderDetail(v)
+  assert.equal(json.death_date, '2026-12-08')
+  assert.equal(json.funeral.date, '2026-12-14')
+  assert.equal(json.funeral.time, '11:00')
+  assert.equal(json.cemetery?.slug, 'doly')
+  for (const fact of ['14 grudnia 2026', '11:00', 'Cmentarz Doły w Łodzi', '8 grudnia 2026']) {
+    assert.ok(md.includes(fact), `markdown: ${fact}`)
+    assert.ok(html.includes(fact), `html: ${fact}`)
+  }
+  assert.equal(json.canonical_url, 'https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14')
+  assert.ok(md.includes('- Adres kanoniczny: https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14'))
+})
+
+test('public JSON is an allowlist: unexpected API fields never pass through', () => {
+  const leaky = { ...OB, family_phone: '+48 111 111 111', notes: 'wewnętrzna notatka', invoice: { total: 1 } }
+  const out = JSON.stringify(obituaryJson(toView(leaky as typeof OB)))
+  assert.ok(!out.includes('111 111') && !out.includes('notatka') && !out.includes('invoice'))
+})
+
+test('calendar file: Europe/Warsaw, CRLF, folded lines, one event per dated stage', () => {
+  const ics = obituaryIcs(toView(OB), new Date('2026-12-10T08:00:00Z'))!
+  assert.ok(ics.includes('BEGIN:VTIMEZONE\r\nTZID:Europe/Warsaw'))
+  assert.ok(ics.includes('DTSTART;TZID=Europe/Warsaw:20261214T110000'))
+  assert.ok(ics.includes('DTEND;TZID=Europe/Warsaw:20261214T120000'))
+  assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, 1)
+  assert.ok(ics.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75))
+  assert.ok(ics.includes('LOCATION:Kaplica "Przykładowa" & S-ka\\, ul. Testowa 1\\, Łódź') || ics.includes('LOCATION:Kaplica'))
+})
+
+// ─── Detail Function ───────────────────────────────────────────────────────────────────────────────────────────
+
+test('detail 200: complete HTML in the first response, canonical, title, JSON-LD, no hydration seed', async () => {
   const s = setup({ '/nekrolog-lodz/testowy-fikcyjny-2026-12-14': { status: 200, body: { data: OB } } })
-  const res = await detail(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14', { slug: 'testowy-fikcyjny-2026-12-14' }))
+  const res = await detail(s.ctx(D + OB.slug, { slug: OB.slug }))
   assert.equal(res.status, 200)
   const html = await res.text()
-  assert.ok(html.includes('Cmentarz Testowy'))
-  assert.ok(html.includes('<link rel="canonical" href="https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14">'))
+  assert.ok(html.includes('<h1 class="ob-name" id="ob-name">'))
+  assert.ok(html.includes('Informacje o pogrzebie'))
+  assert.ok(html.includes(' – nekrolog i informacje o pogrzebie | Nekrolog Łódź</title>'))
+  assert.ok(html.includes(`<link rel="canonical" href="${D}${OB.slug}">`))
+  assert.ok(!html.includes('href="https://nekrolog-lodz.com/"/>'), 'the shell canonical is replaced')
   assert.ok(html.includes('content="index, follow"') && !html.includes('noindex'))
+  assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="/nekrologi-lodz/${OB.slug}.md">`))
+  assert.ok(!html.includes('__NEKROLOG_DETAIL__'))
+  assert.ok(!/<script>(?!\s*$)[^<]*window/.test(html), 'no inline behaviour scripts')
+  assert.ok(ld(html)['@graph'].length >= 4)
   assert.equal(res.headers.get('x-frame-options'), 'DENY')
   assert.equal(res.headers.get('cache-control'), 'public, max-age=60')
   assert.equal(res.headers.get('x-robots-tag'), null)
 })
 
+test('detail copies: .md, .json and .ics with their content types, noindex and canonical link', async () => {
+  const s = setup({ '/nekrolog-lodz/': { status: 200, body: { data: OB } } })
+  for (const [ext, type] of [['md', 'text/markdown'], ['json', 'application/json'], ['ics', 'text/calendar']]) {
+    const res = await detail(s.ctx(`${D}${OB.slug}.${ext}`, { slug: `${OB.slug}.${ext}` }))
+    assert.equal(res.status, 200, ext)
+    assert.ok(res.headers.get('content-type')!.startsWith(type), ext)
+    assert.ok(res.headers.get('content-type')!.includes('charset=utf-8'))
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex')
+    assert.equal(res.headers.get('link'), `<${D}${OB.slug}>; rel="canonical"`)
+  }
+  const json = await (await detail(s.ctx(`${D}${OB.slug}.json`, { slug: `${OB.slug}.json` }))).json()
+  assert.equal(json.schema, 'nekrolog-lodz/obituary@1')
+  const r = await detail(s.ctx(`${D}index.md`, { slug: 'index.md' }))
+  assert.equal(r.headers.get('location'), 'https://nekrolog-lodz.com/nekrologi-lodz.md')
+})
+
 test('detail: robots.index=false gives noindex', async () => {
   const s = setup({ '/nekrolog-lodz/': { status: 200, body: { data: { ...OB, robots: { index: false } } } } })
-  const res = await detail(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14', { slug: 'testowy-fikcyjny-2026-12-14' }))
+  const res = await detail(s.ctx(D + OB.slug, { slug: OB.slug }))
   assert.equal(res.headers.get('x-robots-tag'), 'noindex')
   assert.ok((await res.text()).includes('content="noindex, follow"'))
 })
 
-test('detail 410 after withdrawal: no personal data, noindex', async () => {
+test('withdrawal: 410 with no personal data in HTML, Markdown and JSON', async () => {
   const s = setup({ '/nekrolog-lodz/': { status: 410, body: { error: { code: 'gone' } } } })
-  const res = await detail(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14', { slug: 'testowy-fikcyjny-2026-12-14' }))
-  assert.equal(res.status, 410)
-  const html = await res.text()
-  assert.ok(html.includes('wycofany'))
-  assert.ok(!html.includes('Testowy'))
-  assert.equal(res.headers.get('x-robots-tag'), 'noindex')
+  for (const suffix of ['', '.md', '.json']) {
+    const res = await detail(s.ctx(D + OB.slug + suffix, { slug: OB.slug + suffix }))
+    assert.equal(res.status, 410, suffix)
+    const body = await res.text()
+    assert.ok(!body.includes('Testowy') && !body.includes('Fikcyjny'), suffix)
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex')
+  }
 })
 
-test('detail: unknown 404, outage 503 (never 404), bad slug never reaches the API, uppercase redirects', async () => {
+test('detail: unknown 404, outage 503 (never 404), bad slug never reaches the API, redirects', async () => {
   let s = setup({ '/nekrolog-lodz/': { status: 404 } })
-  assert.equal((await detail(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/nie-ma-takiego', { slug: 'nie-ma-takiego' }))).status, 404)
+  const missing = await detail(s.ctx(D + 'nie-ma-takiego', { slug: 'nie-ma-takiego' }))
+  assert.equal(missing.status, 404)
+  assert.equal(missing.headers.get('x-robots-tag'), 'noindex')
   s = setup({ '/nekrolog-lodz/': 'throw' })
-  const down = await detail(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14', { slug: 'testowy-fikcyjny-2026-12-14' }))
+  const down = await detail(s.ctx(D + OB.slug, { slug: OB.slug }))
   assert.equal(down.status, 503)
   assert.equal(down.headers.get('retry-after'), '120')
+  assert.equal((await detail(s.ctx(`${D}${OB.slug}.json`, { slug: `${OB.slug}.json` }))).status, 503)
   s = setup({ '/nekrolog-lodz/': { status: 502 } })
-  assert.equal((await detail(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/a-b', { slug: 'a-b' }))).status, 503)
+  assert.equal((await detail(s.ctx(D + 'a-b', { slug: 'a-b' }))).status, 503)
   s = setup({})
-  assert.equal((await detail(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/..%2F..', { slug: '../..' }))).status, 404)
+  assert.equal((await detail(s.ctx(D + '..%2F..', { slug: '../..' }))).status, 404)
   assert.equal(s.calls.length, 0)
-  const r = await detail(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/Jan-Kowalski', { slug: 'Jan-Kowalski' }))
-  assert.equal(r.status, 301)
-  assert.equal(r.headers.get('location'), 'https://nekrolog-lodz.com/nekrologi-lodz/jan-kowalski')
+  let r = await detail(s.ctx(D + 'Jan-Kowalski', { slug: 'Jan-Kowalski' }))
+  assert.equal(r.headers.get('location'), D + 'jan-kowalski')
+  r = await detail(s.ctx(D + 'jan-kowalski?live=1', { slug: 'jan-kowalski' }))
+  assert.equal(r.status, 301, 'old live-refresh URLs fold into the canonical page')
+})
+
+test('outage after a good response: the last good copy is served, never an empty page', async () => {
+  const store = new Map<string, Response>()
+  ;(globalThis as any).caches = { default: {
+    match: async (k: Request) => store.get(k.url)?.clone(),
+    put: async (k: Request, r: Response) => { store.set(k.url, r) },
+    delete: async (k: Request) => store.delete(k.url),
+  } }
+  try {
+    let s = setup({ '/nekrolog-lodz/': { status: 200, body: { data: OB } } })
+    const first = await detail({ ...s.ctx(D + OB.slug, { slug: OB.slug }), waitUntil: (p: Promise<unknown>) => p } as never)
+    await first.text()
+    await new Promise((r) => setTimeout(r, 0))
+    for (const k of [...store.keys()]) if (k.includes('__ob=fresh')) store.delete(k)
+    s = setup({ '/nekrolog-lodz/': 'throw' })
+    const res = await detail(s.ctx(D + OB.slug, { slug: OB.slug }))
+    assert.equal(res.status, 200)
+    assert.equal(res.headers.get('x-obituary-stale'), '1')
+    assert.ok((await res.text()).includes('Informacje o pogrzebie'))
+  } finally {
+    delete (globalThis as any).caches
+  }
 })
 
 test('preview deployments are noindex', async () => {
   const s = setup({ '/nekrolog-lodz/': { status: 200, body: { data: OB } } })
-  const res = await detail(s.ctx('https://abc.next-krolog.pages.dev/nekrologi-lodz/testowy-fikcyjny-2026-12-14', { slug: 'testowy-fikcyjny-2026-12-14' }))
+  const res = await detail(s.ctx('https://abc.next-krolog.pages.dev/nekrologi-lodz/' + OB.slug, { slug: OB.slug }))
   assert.equal(res.headers.get('x-robots-tag'), 'noindex')
 })
 
-const ITEM = { id: 'a1b2c3d4e5f6', slug: 'testowy-fikcyjny-2026-12-14', url: OB.url, name: 'Testowy Fikcyjny', death_date: '2026-12-08', age: 85, died_verb: 'zmarł', ceremony: { date: '2026-12-14', time: '11:00', location: 'Kaplica' }, cemetery: 'Cmentarz Testowy', city: 'Łódź' }
+// ─── Directory ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-test('hub: lists filled into the static page; site key and sort sent', async () => {
-  const s = setup({ 'sort=funeral_asc': { status: 200, body: { data: [ITEM] } }, 'sort=published_desc': { status: 200, body: { data: [ITEM] } } })
+test('hub: upcoming by day, latest without duplicates, archive link, ItemList; guide content stays', async () => {
+  const s = setup({ 'sort=funeral_asc': { status: 200, body: { data: [ITEM] } }, 'sort=published_desc': { status: 200, body: { data: [ITEM, ITEM2] } } })
   const res = await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz'))
   assert.equal(res.status, 200)
   const html = await res.text()
-  assert.ok(html.includes('Najbliższe pogrzeby') && html.includes('href="/nekrologi-lodz/testowy-fikcyjny-2026-12-14"'))
+  assert.ok(html.includes('Nadchodzące pogrzeby') && html.includes('Najnowsze nekrologi') && html.includes('Archiwum nekrologów'))
+  assert.equal((html.match(/href="\/nekrologi-lodz\/testowy-fikcyjny-2026-12-14"/g) ?? []).length, 1, 'no duplicate entry')
+  assert.ok(html.includes('href="/nekrologi-lodz/archiwum"'))
   assert.ok(html.includes('<p>poradnik</p>'), 'the guide content stays')
+  assert.ok(html.includes('"@type":"CollectionPage"'))
+  assert.ok(html.includes('<label for="ob-q">'), 'labelled search field')
   assert.ok(s.calls.every((u) => u.includes('site=nekrolog-lodz')))
   assert.ok(s.calls.some((u) => /funeral_from=\d{4}-\d{2}-\d{2}/.test(u)))
 })
 
-test('hub: missing channel gives an empty board; outage gives a notice, not an empty list', async () => {
+test('hub: channel missing keeps the static page; outage gives a notice, never an empty list', async () => {
   let s = setup({})
-  assert.ok((await (await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz'))).text()).includes('Nie ma jeszcze opublikowanych nekrologów.'))
+  assert.equal(await (await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz'))).text(), HUB)
   s = setup({ 'obituaries?': 'throw' })
   const res = await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz'))
   const html = await res.text()
   assert.ok(html.includes('chwilowo niedostępna'))
-  assert.ok(!html.includes('Nie ma jeszcze opublikowanych'))
+  assert.ok(!html.includes('Nie ma zaplanowanych'))
   assert.equal(res.headers.get('cache-control'), 'no-store')
 })
 
-test('hub search: q sent, results noindex, other params redirect', async () => {
-  const s = setup({ 'q=Fikc': { status: 200, body: { data: [ITEM] } } })
-  const res = await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?q=Fikc'))
-  assert.equal(res.headers.get('x-robots-tag'), 'noindex')
-  assert.ok((await res.text()).includes('Wyniki wyszukiwania'))
-  const r = await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?utm_source=x'))
-  assert.equal(r.status, 301)
-  assert.equal(r.headers.get('location'), 'https://nekrolog-lodz.com/nekrologi-lodz')
-  assert.ok(renderHub({ q: '"><x', upcoming: [], latest: [], results: [], unavailable: false }).includes('value="&quot;&gt;&lt;x"'))
+test('hub filters: name, day and cemetery; filtered pages noindex; unknown params redirect', async () => {
+  const s = setup({ 'obituaries?': { status: 200, body: { data: [ITEM, ITEM2] } } })
+  let res = await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?q=Fikcyjny'))
+  assert.equal(res.headers.get('x-robots-tag'), 'noindex, follow')
+  assert.ok((await res.text()).includes('Znaleziono: 2'))
+  assert.ok(s.calls.at(-1)!.includes('q=Fikcyjny'))
+  res = await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?dzien=jutro'))
+  assert.ok(/funeral_from=(\d{4}-\d{2}-\d{2})&funeral_to=\1/.test(s.calls.at(-1)!))
+  res = await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?cmentarz=zarzew'))
+  const html = await res.text()
+  assert.ok(html.includes('Druga Osoba') && !html.includes('Testowy Fikcyjny'))
+  res = await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?utm_source=x&q=Ab'))
+  assert.equal(res.status, 301)
+  assert.equal(res.headers.get('location'), 'https://nekrolog-lodz.com/nekrologi-lodz?q=Ab')
+  assert.equal((await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?cmentarz=nieznany'))).headers.get('location'), 'https://nekrolog-lodz.com/nekrologi-lodz')
+  assert.equal((await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?live=1'))).status, 301)
+  const empty = renderHub({ filters: { q: '"><x', dzien: null, cmentarz: null }, upcoming: [], latest: [], results: [], unavailable: false, today: '2026-12-14' })
+  assert.ok(empty.includes('value="&quot;&gt;&lt;x"'))
+  assert.ok(empty.includes('Polskie znaki nie są wymagane'))
+  assert.ok(empty.includes('data-ob-results="0"'))
 })
 
-test('sitemap: obituaries added; outage keeps the static sitemap', async () => {
+test('filters are normalised: whitespace, short names and order', () => {
+  assert.equal(readFilters(new URL('https://x/nekrologi-lodz?q=%20Jan%20%20Kowalski%20')).clean, 'q=Jan+Kowalski')
+  assert.equal(readFilters(new URL('https://x/nekrologi-lodz?q=J')).clean, '')
+  assert.equal(readFilters(new URL('https://x/nekrologi-lodz?cmentarz=doly&q=Ab')).valid, false)
+})
+
+test('directory copies: /nekrologi-lodz.md and .json from the same lists', async () => {
+  const s = setup({ 'sort=funeral_asc': { status: 200, body: { data: [ITEM] } }, 'sort=published_desc': { status: 200, body: { data: [ITEM, ITEM2] } } })
+  const md = await hubMd(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz.md'))
+  assert.ok(md.headers.get('content-type')!.startsWith('text/markdown'))
+  const text = await md.text()
+  assert.ok(text.startsWith('# Nekrologi Łódź'))
+  assert.ok(text.includes('[Testowy Fikcyjny](https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14)'))
+  const json = await (await hubJson(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz.json'))).json()
+  assert.equal(json.schema, 'nekrolog-lodz/obituary-list@1')
+  assert.equal(json.data.upcoming[0].cemetery.slug, 'doly')
+  assert.equal(json.data.latest.length, 1)
+})
+
+test('archive: crawlable pages, cursor sent, past-the-end 404, invalid params redirect', async () => {
+  const s = setup({ 'cursor=20': { status: 200, body: { data: [ITEM2], meta: { next_cursor: null } } }, 'sort=published_desc': { status: 200, body: { data: [ITEM], meta: { next_cursor: '20' } } } })
+  const first = await archive(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/archiwum'))
+  const html = await first.text()
+  assert.equal(first.status, 200)
+  assert.ok(html.includes('<a class="ob-btn" rel="next" href="/nekrologi-lodz/archiwum?strona=2">'))
+  assert.ok(html.includes('<link rel="canonical" href="https://nekrolog-lodz.com/nekrologi-lodz/archiwum">'))
+  assert.ok(html.includes('content="index, follow"'))
+  const second = await (await archive(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/archiwum?strona=2'))).text()
+  assert.ok(second.includes('Druga Osoba') && second.includes('rel="prev"') && !second.includes('rel="next"'))
+  assert.ok(s.calls.some((u) => u.includes('cursor=20')))
+  assert.equal((await archive(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz/archiwum?strona=1'))).headers.get('location'), 'https://nekrolog-lodz.com/nekrologi-lodz/archiwum')
+  const none = setup({ 'obituaries?': { status: 200, body: { data: [] } } })
+  assert.equal((await archive(none.ctx('https://nekrolog-lodz.com/nekrologi-lodz/archiwum?strona=7'))).status, 404)
+  const empty = await archive(none.ctx('https://nekrolog-lodz.com/nekrologi-lodz/archiwum'))
+  assert.equal(empty.headers.get('x-robots-tag'), 'noindex')
+})
+
+// ─── Cemetery pages ────────────────────────────────────────────────────────────────────────────────────────────
+
+test('cemetery page: funerals for this cemetery only; empty slot when none; others pass to static assets', async () => {
+  const s = setup({ 'obituaries?': { status: 200, body: { data: [ITEM, ITEM2] } } })
+  const res = await cemetery(s.ctx('https://nekrolog-lodz.com/cmentarze-lodz/doly', { slug: 'doly' }))
+  const html = await res.text()
+  assert.ok(html.includes('Pogrzeby: Cmentarz Doły w Łodzi'))
+  assert.ok(html.includes('Testowy Fikcyjny') && !html.includes('Druga Osoba'))
+  const none = setup({ 'obituaries?': { status: 200, body: { data: [ITEM2] } } })
+  assert.equal(await (await cemetery(none.ctx('https://nekrolog-lodz.com/cmentarze-lodz/doly', { slug: 'doly' }))).text(), CEM)
+  const down = setup({ 'obituaries?': 'throw' })
+  assert.equal(await (await cemetery(down.ctx('https://nekrolog-lodz.com/cmentarze-lodz/doly', { slug: 'doly' }))).text(), CEM)
+  const other = await cemetery(s.ctx('https://nekrolog-lodz.com/cmentarze-lodz/doly.txt', { slug: 'doly.txt' }))
+  assert.equal(other.status, 404, 'unknown files go to the static assets')
+  const slash = await cemetery(s.ctx('https://nekrolog-lodz.com/cmentarze-lodz/doly/', { slug: 'doly' }))
+  assert.equal(slash.headers.get('location'), 'https://nekrolog-lodz.com/cmentarze-lodz/doly')
+})
+
+test('cemetery JSON: entity facts plus linked funerals', async () => {
+  const s = setup({ 'obituaries?': { status: 200, body: { data: [ITEM] } } })
+  const res = await cemetery(s.ctx('https://nekrolog-lodz.com/cmentarze-lodz/doly.json', { slug: 'doly.json' }))
+  const body = await res.json()
+  assert.equal(body.schema, 'nekrolog-lodz/cemetery@1')
+  assert.equal(body.data.address, 'al. Grzegorza Palki 9, 91-729 Łódź')
+  assert.equal(body.data.funerals.upcoming[0].slug, 'testowy-fikcyjny-2026-12-14')
+  assert.equal(res.headers.get('x-robots-tag'), 'noindex')
+})
+
+// ─── Sitemap ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+test('sitemap: published obituaries and the archive added; outage keeps the static sitemap', async () => {
   let s = setup({ '/nekrolog-lodz/sitemap': { status: 200, body: { data: [{ slug: 'testowy-fikcyjny-2026-12-14', url: OB.url, lastmod: '2026-12-10T10:00:00Z' }, { slug: 'Bad Slug', url: 'x', lastmod: null }] } } })
   const xml = await (await sitemap({ request: new Request('https://nekrolog-lodz.com/sitemap-nekrologi.xml'), env: s.env } as never)).text()
   assert.ok(xml.includes('<loc>https://nekrolog-lodz.com/nekrologi-lodz/testowy-fikcyjny-2026-12-14</loc><lastmod>2026-12-10T10:00:00Z</lastmod>'))
-  assert.equal((xml.match(/<url>/g) ?? []).length, 2)
+  assert.ok(xml.includes('<loc>https://nekrolog-lodz.com/nekrologi-lodz/archiwum</loc>'))
+  assert.equal((xml.match(/<url>/g) ?? []).length, 3)
   s = setup({ '/nekrolog-lodz/sitemap': 'throw' })
   assert.equal(await (await sitemap({ request: new Request('https://nekrolog-lodz.com/sitemap-nekrologi.xml'), env: s.env } as never)).text(), SITEMAP)
   assert.equal(withObituaries('<x/>', [{ slug: 'a', lastmod: null }]), '<x/>')
 })
 
-test('live refresh uses fresh API data, no page shell, no cache and noindex', async () => {
-  const s = setup({ 'sort=funeral_asc': { status: 200, body: { data: [ITEM] } }, 'sort=published_desc': { status: 200, body: { data: [ITEM] } } })
-  const res = await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?live=1'))
-  assert.equal(res.status, 200)
-  assert.equal(res.headers.get('cache-control'), 'no-store')
-  assert.equal(res.headers.get('x-robots-tag'), 'noindex')
-  const body = await res.json()
-  assert.ok(body.html.includes('Testowy Fikcyjny'))
-  assert.ok(!body.html.includes('<!DOCTYPE html>'))
-  assert.equal(s.calls.length, 2)
-
-  const empty = setup({ 'obituaries?': { status: 200, body: { data: [] } } })
-  const next = await (await hub(empty.ctx('https://nekrolog-lodz.com/nekrologi-lodz?live=1'))).json()
-  assert.ok(!next.html.includes('Testowy Fikcyjny'))
-  assert.ok(next.html.includes('Nie ma jeszcze opublikowanych nekrologów.'))
+test('list view: dates and places are never confused', () => {
+  const v = toListView({ ...ITEM, ceremony: { date: '2026-12-14', time: '11:00', location: 'Cmentarz Doły' }, cemetery: 'cmentarz doły' })
+  assert.equal(v.place, 'Cmentarz Doły', 'the same place is not repeated')
+  assert.equal(v.funeralDate, '2026-12-14')
+  assert.ok(v.deathLine.includes('8 grudnia 2026'))
+  assert.equal(v.publishedAt, '2026-12-10T10:00:00Z')
 })
 
-test('live search preserves the query; outage returns a 503 without stale entries', async () => {
-  let s = setup({ 'q=Fikc': { status: 200, body: { data: [ITEM] } } })
-  const found = await (await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?live=1&q=Fikc'))).json()
-  assert.ok(found.html.includes('Wyniki wyszukiwania'))
-  assert.ok(found.html.includes('Testowy Fikcyjny'))
-  assert.equal(s.calls.length, 1)
-  s = setup({ 'obituaries?': 'throw' })
-  const res = await hub(s.ctx('https://nekrolog-lodz.com/nekrologi-lodz?live=1'))
-  assert.equal(res.status, 503)
-  assert.equal(res.headers.get('cache-control'), 'no-store')
-  const body = await res.json()
-  assert.ok(body.unavailable)
-  assert.ok(body.html.includes('chwilowo niedostępna'))
-  assert.ok(!body.html.includes('Testowy Fikcyjny'))
-})
-
-test('detail hydration seed contains exactly the rendered obituary and cannot close its script', async () => {
-  const s = setup({ '/nekrolog-lodz/': { status: 200, body: { data: OB } } })
-  const path = '/nekrologi-lodz/' + OB.slug
-  const res = await detail(s.ctx('https://nekrolog-lodz.com' + path, { slug: OB.slug }))
-  const html = await res.text()
-  const match = html.match(/<script>window\.__NEKROLOG_DETAIL__=([\s\S]*?);<\/script>/)
-  assert.ok(match, 'bootstrap runs before hydration')
-  const seed = JSON.parse(match[1])
-  assert.equal(seed.path, path)
-  assert.equal(seed.html, renderDetail(OB))
-  assert.equal(seed.title, detailHead(OB).title)
-  assert.ok(!match[1].includes('<'), 'literal less-than never enters script JSON')
-  assert.ok(html.includes('data-obituary-slot="detail">' + seed.html))
-})
-
-test('detail live refresh returns the same markup and removes withdrawn or missing notices', async () => {
-  const path = '/nekrologi-lodz/' + OB.slug
-  const url = 'https://nekrolog-lodz.com' + path + '?live=1'
-  for (const status of [200, 410, 404, 503]) {
-    const s = setup({ '/nekrolog-lodz/': { status, body: status === 200 ? { data: OB } : {} } })
-    const res = await detail(s.ctx(url, { slug: OB.slug }))
-    assert.equal(res.status, status)
-    assert.equal(res.headers.get('cache-control'), 'no-store')
-    assert.equal(res.headers.get('x-robots-tag'), 'noindex')
-    const body = await res.json()
-    assert.equal(body.path, path)
-    assert.equal(s.calls.length, 1)
-    if (status === 200) assert.equal(body.html, renderDetail(OB))
-    else {
-      assert.ok(!body.html.includes('Testowy'))
-      assert.equal(body.robots, 'noindex, follow')
-    }
-  }
-})
-
-test('memorial design separates time, ceremony and burial and gives each place its own map link', () => {
-  const html = renderDetail({
-    ...OB,
-    ceremony: { ...OB.ceremony, time: '11:00:00', location_address: 'ul. Testowa 1' },
-    burial: { ...OB.burial, cemetery_address: 'ul. Fikcyjna 2' },
-  })
-  assert.ok(html.includes('Informacje o pogrzebie'))
-  assert.ok(html.includes('Miejsce ceremonii'))
-  assert.ok(html.includes('Data pogrzebu'))
-  assert.ok(html.includes('<strong>11:00</strong>'))
-  assert.equal((html.match(/google\.com\/maps\/search/g) ?? []).length, 2)
-  assert.ok(html.includes('data-share'))
-  assert.ok(html.includes('Udostępnij nekrolog'))
-})
-
-test('incomplete secular notices do not invent dates, symbols or locations', () => {
-  const html = renderDetail({
-    ...OB, presentation: { style: 'secular', symbol: null },
-    ceremony: { date: null, time: null, kind: null, location: null, location_address: null, start_location: null, extra: null },
-    burial: { cemetery: null, cemetery_address: null, city: null, kind: null },
-  })
-  assert.ok(html.includes('Nie podano jeszcze szczegółów uroczystości.'))
-  assert.ok(!html.includes('✝'))
-  assert.ok(!html.includes('google.com/maps/search'))
+test('klepsydra from KsięgaI: an image is shown on the page (lazy), a PDF is only linked', () => {
+  const img = renderDetail(toView({ ...OB, klepsydra: { url: 'https://api.test/k/abc.webp', width: 1200, height: 849 } }))
+  assert.ok(img.includes('<h2 id="ob-kl-title">Klepsydra</h2>'))
+  assert.ok(img.includes('<img src="https://api.test/k/abc.webp" alt="Klepsydra: Testowy') && img.includes('loading="lazy"') && img.includes('width="1200" height="849"'))
+  assert.ok(img.indexOf('Informacje o pogrzebie') < img.indexOf('ob-kl-title'), 'text information first')
+  const pdf = renderDetail(toView({ ...OB, klepsydra: 'https://api.test/k/abc.pdf' }))
+  assert.ok(!pdf.includes('<img src="https://api.test/k/abc.pdf"'))
+  assert.ok(pdf.includes('href="https://api.test/k/abc.pdf" target="_blank"'))
+  assert.equal(obituaryJson(toView({ ...OB, klepsydra: 'https://api.test/k/abc.pdf' })).data.klepsydra_image, null)
 })

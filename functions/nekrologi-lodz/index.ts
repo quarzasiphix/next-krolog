@@ -1,70 +1,36 @@
-// Server-render the obituary hub for crawlers and visitors without JS.
-// The same renderer supplies a no-store JSON fragment for post-hydration refresh.
-import { listObituaries, todayInPoland, type ObituaryEnv } from '../_lib/obituaryApi'
+// /nekrologi-lodz: the static page built by Next (heading, guide, FAQ) with the live directory put into its
+// `hub` slot. Filters (?q, ?dzien, ?cmentarz) work without JavaScript; filtered views are noindex and canonical
+// to the plain page, so they cannot multiply indexable URLs. Unknown parameters redirect to the clean URL.
+// Channel not set up (API 404): the static page as it is. API down: the page with a short notice, never cached.
 import { injectPage, renderHub } from '../_lib/obituaryHtml'
+import { hasFilters, loadHub, readFilters } from '../_lib/hub'
+import type { ObituaryEnv } from '../_lib/obituaryApi'
 import { cachedFresh, remember } from '../_lib/edgeCache'
 import { htmlHeaders } from '../_lib/headers'
 
 type Ctx = { request: Request; env: ObituaryEnv; waitUntil(p: Promise<unknown>): void }
 
-async function loadHub(env: ObituaryEnv, q: string | null) {
-  if (q) {
-    const r = await listObituaries(env, { q, limit: '30' })
-    const unavailable = r.kind === 'error'
-    return { unavailable, html: renderHub({ q, upcoming: [], latest: [], results: unavailable ? null : r.kind === 'ok' ? r.data : [], unavailable }) }
-  }
-
-  const [up, latest] = await Promise.all([
-    listObituaries(env, { sort: 'funeral_asc', funeral_from: todayInPoland(), limit: '20' }),
-    listObituaries(env, { sort: 'published_desc', limit: '12' }),
-  ])
-  const unavailable = up.kind === 'error' || latest.kind === 'error'
-  return { unavailable, html: renderHub({
-    q: null,
-    upcoming: up.kind === 'ok' ? up.data : [],
-    latest: latest.kind === 'ok' ? latest.data : [],
-    results: null,
-    unavailable,
-  }) }
-}
-
 export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
   const { request, env } = ctx
   const url = new URL(request.url)
   if (url.pathname !== '/nekrologi-lodz') return Response.redirect(`${url.origin}/nekrologi-lodz${url.search}`, 301)
-  const rawQ = (url.searchParams.get('q') ?? '').trim().slice(0, 60)
-  const q = rawQ.length >= 2 ? rawQ : null
-  const live = url.searchParams.get('live') === '1'
-
-  // Client refresh is a distinct, uncacheable representation; ordinary page URLs
-  // keep their existing canonical/search behavior.
-  if (live) {
-    const headers = htmlHeaders(request, {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-robots-tag': 'noindex',
-    })
-    if ([...url.searchParams.keys()].some(k => k !== 'q' && k !== 'live')) {
-      return new Response(JSON.stringify({ error: 'invalid_query' }), { status: 400, headers })
-    }
-    const result = await loadHub(env, q)
-    return new Response(JSON.stringify(result), { status: result.unavailable ? 503 : 200, headers })
-  }
-
-  if ([...url.searchParams.keys()].some(k => k !== 'q') || (url.searchParams.has('q') && !q)) {
-    return Response.redirect(`${url.origin}/nekrologi-lodz${q ? `?q=${encodeURIComponent(q)}` : ''}`, 301)
-  }
+  const { filters, clean, valid } = readFilters(url)
+  if (!valid) return Response.redirect(`${url.origin}/nekrologi-lodz${clean ? `?${clean}` : ''}`, 301)
 
   const fresh = await cachedFresh(request.url)
   if (fresh) return fresh
 
-  const [assetRes, result] = await Promise.all([
+  const [assetRes, data] = await Promise.all([
     env.ASSETS.fetch(new Request(new URL('/nekrologi-lodz', request.url).toString())),
-    loadHub(env, q),
+    loadHub(env, filters),
   ])
   const shell = await assetRes.text()
-  const page = injectPage(shell, { slot: 'hub', html: result.html })
-  const headers = htmlHeaders(request, { 'cache-control': 'public, max-age=60', ...(q ? { 'x-robots-tag': 'noindex' } : {}) })
-  if (assetRes.ok && !result.unavailable) ctx.waitUntil(remember(request.url, page, headers))
-  return new Response(page, { status: assetRes.ok ? 200 : 500, headers: result.unavailable ? { ...headers, 'cache-control': 'no-store' } : headers })
+  const page = data.missing ? shell : injectPage(shell, { slot: 'hub', html: renderHub({ filters, ...data }) })
+  const filtered = hasFilters(filters)
+  const headers = htmlHeaders(request, {
+    'cache-control': data.unavailable ? 'no-store' : 'public, max-age=60',
+    ...(filtered ? { 'x-robots-tag': 'noindex, follow' } : {}),
+  })
+  if (assetRes.ok && !data.unavailable) ctx.waitUntil(remember(request.url, page, headers))
+  return new Response(page, { status: assetRes.ok ? 200 : 500, headers })
 }

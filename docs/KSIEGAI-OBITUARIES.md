@@ -1,7 +1,6 @@
 # Obituaries from KsięgaI: integration plan
 Created: 2026-12-10
-Status: **O1 deployed 2026-12-11** (this site `a7b3352`, KsięgaI API live). No channel connected yet, so the
-pages look as before until the funeral home connects this site in KsięgaI. See §8 for what was built and how it differs from this plan.
+Status: **O1 deployed 2026-12-11**; channel connected, obituaries live. Directory redesign: §9. See §8 for what was built and how it differs from this plan.
 
 The full architecture lives in the KsięgaI repository, in `docs/plans/obituary-platform/` (README, 01–09, ADR-062–068).
 This file covers the parts that concern this website.
@@ -137,3 +136,19 @@ Before the first deploy:
    path `/nekrologi-lodz/{slug}`.
 3. Until a channel exists, the API answers 404 and the site looks as it does today.
 
+
+## 9. Directory redesign (2026-12-11)
+
+Full description of the formats and rules: [OBITUARY-PUBLIC-CONTRACT.md](OBITUARY-PUBLIC-CONTRACT.md).
+
+- One view model (`functions/_lib/obituaryModel.ts`) feeds HTML, Markdown, JSON, JSON-LD, the calendar file and lists.
+- Directory `/nekrologi-lodz`: filters by name (accents optional, done by the API), funeral day and cemetery; upcoming
+  funerals grouped by day, latest obituaries, archive `/nekrologi-lodz/archiwum` with crawlable pages.
+- Detail page: name as H1, dates, published text, "Informacje o pogrzebie" as stages, cemetery links, calendar
+  (Europe/Warsaw), share, print, the klepsydra when KsięgaI publishes one.
+- Cemetery pages get "Pogrzeby: …" from `functions/cmentarze-lodz/[slug].ts` and a `.json` copy.
+- Hydration fix: the old live-refresh components replaced server HTML with an error block whenever a background
+  fetch failed (content appeared, then disappeared), and polled every 30 s. `components/ObituarySlot.tsx` now keeps
+  the server HTML, fetches only when a client-side navigation left the slot empty, and puts back the head tags
+  (title, robots, canonical) the Function wrote. The shell no longer carries a canonical or robots tag of its own.
+- `_redirects` do not apply to Function routes: the legacy cemetery aliases are excluded in `public/_routes.json`.
