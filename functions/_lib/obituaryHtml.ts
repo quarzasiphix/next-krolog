@@ -159,9 +159,10 @@ export const STYLE = `<style>
 .ob-note{font-size:.95rem;color:var(--ob-muted)}
 .ob-empty{padding:1.4rem;border:1px dashed #49453c;border-radius:8px;color:var(--ob-muted);font-size:.95rem}
 .ob-card .ob-note{color:#625b50}
+.ob-card .ob-actions .ob-btn{color:#f5f2eb}
 .ob-back{display:inline-flex;gap:.5rem;align-items:center;font-size:.9rem;color:var(--ob-muted);margin:1.25rem 0 0;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:640px){.ob{padding:1.25rem 1rem 2.5rem}.ob-hub{padding:0 1rem 2.5rem}.ob-card{padding:1.75rem 1rem}.ob-facts{grid-template-columns:1fr}.ob-item a{grid-template-columns:minmax(0,1fr) auto;gap:.65rem;padding:1rem}.ob-item-event{grid-row:2;grid-column:1/-1;border-left:0;border-top:1px solid var(--ob-border);padding:.75rem 0 0}.ob-item-arrow{grid-column:2;grid-row:1}.ob-search{padding:.75rem}.ob-item-name{font-size:1.3rem}}
-@media print{body{background:white!important;color:black!important}header,footer,nav,.ob-actions,.ob-crumbs,[data-phone-location="sticky_mobile_bar"]{display:none!important}.ob{padding:0;max-width:none}.ob-card{box-shadow:none;border:0;background:white;color:black;padding:1rem;max-width:none}.ob-attr{color:#555}.ob-facts{break-inside:avoid}.ob-map{display:none}}
+@media print{body{background:white!important;color:black!important}header,footer,nav,.ob-actions,.ob-crumbs,[data-phone-location="sticky_mobile_bar"]{display:none!important}.ob{padding:0;max-width:none}[data-obituary-slot=detail]{background:white!important}.ob-card{box-shadow:none;border:0;background:white;color:black;padding:1rem;max-width:none}.ob-attr{color:#555}.ob-facts{break-inside:avoid}.ob-map{display:none}}
 </style>`
 
 const deathLine = (o: PublicObituary) =>
@@ -270,10 +271,7 @@ export function renderHub(p: { q: string | null; upcoming: ListItem[]; latest: L
   const search = '<form class="ob-search" method="get" action="' + BASE_PATH + '" role="search"><label class="sr-only" for="ob-q">Szukaj nekrologu po imieniu lub nazwisku</label><input id="ob-q" name="q" type="search" minlength="2" maxlength="60" placeholder="Wpisz imię lub nazwisko…" value="' + esc(p.q ?? '') + '"><button class="ob-btn ob-btn-primary" type="submit">Szukaj</button></form>'
   if (p.unavailable) return STYLE + '<div class="ob-hub">' + search + '<section class="ob-section"><p class="ob-empty">Lista nekrologów jest chwilowo niedostępna. Spróbuj za kilka minut lub zadzwoń: <a href="tel:+48602274661">+48 602 274 661</a>.</p></section></div>'
   if (p.results) return STYLE + '<div class="ob-hub">' + search + section('ob-results', 'Wyniki wyszukiwania', p.results, 'Nie znaleziono nekrologu o takim imieniu lub nazwisku.') + '<a class="ob-back" href="' + BASE_PATH + '">← Wszystkie nekrologi</a></div>'
-  const upcomingIds = new Set(p.upcoming.map(i => i.id))
-  const latest = p.latest.filter(i => !upcomingIds.has(i.id))
-  const latestEmpty = p.latest.length ? 'Najnowsze ogłoszenia znajdują się w sekcji powyżej.' : 'Nie ma jeszcze opublikowanych nekrologów.'
-  return STYLE + '<div class="ob-hub">' + search + section('ob-upcoming', 'Najbliższe pogrzeby', p.upcoming, 'Nie ma zaplanowanych pogrzebów z opublikowanym nekrologiem.') + section('ob-latest', 'Ostatnio opublikowane nekrologi', latest, latestEmpty) + '</div>'
+  return STYLE + '<div class="ob-hub">' + search + section('ob-upcoming', 'Najbliższe pogrzeby', p.upcoming, 'Nie ma zaplanowanych pogrzebów z opublikowanym nekrologiem.') + section('ob-latest', 'Ostatnio opublikowane nekrologi', p.latest, 'Nie ma jeszcze opublikowanych nekrologów.') + '</div>'
 }
 
 /** Puts the rendered parts into a static page built by Next (the shell). String-based so it is testable. */
