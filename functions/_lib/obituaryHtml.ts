@@ -100,76 +100,106 @@ const paragraphs = (text: string | null) =>
     .join('')
 
 export const STYLE = `<style>
-.ob{max-width:44rem;margin:0 auto;padding:2rem 1rem 3rem;color:hsl(var(--foreground,222 47% 11%))}
-.ob a{color:inherit}
-.ob-crumbs{font-size:.875rem;margin-bottom:1.5rem;opacity:.75}
-.ob-card{border:1px solid hsl(var(--border,214 32% 91%));border-radius:.75rem;padding:2rem 1.25rem;text-align:center;background:hsl(var(--card,0 0% 100%))}
-.ob-cross{font-size:1.5rem;line-height:1;margin-bottom:.75rem}
-.ob-intro{font-size:.95rem;opacity:.8;margin-bottom:.5rem}
-.ob-name{font-size:1.875rem;font-weight:700;letter-spacing:.02em;margin:.25rem 0;font-family:Georgia,'Times New Roman',serif}
-.ob-maiden{opacity:.8;margin-bottom:.25rem}
-.ob-death{margin:.75rem 0}
-.ob-body{margin:1rem auto;max-width:34rem}
-.ob-body p{margin:.5rem 0}
-.ob-cer{margin:1.25rem auto 0;padding-top:1.25rem;border-top:1px solid hsl(var(--border,214 32% 91%));max-width:34rem}
-.ob-cer dt{font-weight:600;margin-top:.75rem}
-.ob-cer dd{margin:0}
-.ob-family{font-style:italic;margin-top:1.25rem}
-.ob-closing{font-size:.875rem;opacity:.8;margin-top:.5rem}
-.ob-actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1.5rem}
-.ob-btn{display:inline-flex;align-items:center;min-height:44px;padding:.5rem 1rem;border:1px solid hsl(var(--border,214 32% 91%));border-radius:.5rem;text-decoration:none;font-size:.95rem;background:transparent;cursor:pointer;color:inherit;font:inherit}
-.ob-attr{font-size:.875rem;opacity:.8;margin-top:1.5rem;text-align:center}
-.ob-list{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
-.ob-item a{display:block;border:1px solid hsl(var(--border,214 32% 91%));border-radius:.5rem;padding:.75rem 1rem;text-decoration:none;background:hsl(var(--card,0 0% 100%))}
-.ob-item a:hover,.ob-item a:focus-visible{border-color:hsl(var(--primary,222 47% 11%))}
-.ob-item-name{font-weight:600}
-.ob-item-meta{font-size:.875rem;opacity:.8}
-.ob-hub{max-width:72rem;margin:0 auto;padding:1.5rem 1rem}
-.ob-hub h2{font-size:1.5rem;font-weight:700;margin:1.5rem 0 .75rem}
-.ob-search{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 1rem}
-.ob-search input{flex:1 1 14rem;min-height:44px;padding:.5rem .75rem;border:1px solid hsl(var(--border,214 32% 91%));border-radius:.5rem;font:inherit;background:transparent;color:inherit}
-.ob-note{font-size:.95rem;opacity:.8}
-@media print{header,footer,nav,.ob-actions,.ob-crumbs{display:none!important}.ob-card{border:0}}
+.ob,.ob-hub{--ob-gold:#d7ba78;--ob-muted:#b8b6b0;--ob-border:#34322e;color:#f5f2eb;line-height:1.55;position:relative}
+.ob{max-width:65rem;margin:auto;padding:2rem 1.25rem 4rem}
+.ob-hub{max-width:65rem;margin:auto;padding:0 1.25rem 3.5rem}
+.ob a,.ob-hub a{color:inherit}
+.ob a:focus-visible,.ob-hub a:focus-visible,.ob button:focus-visible,.ob-hub button:focus-visible,.ob-search input:focus-visible{outline:2px solid #d7ba78;outline-offset:3px}
+.ob-crumbs{font-size:.875rem;color:var(--ob-muted);margin-bottom:1.5rem}
+.ob-crumbs a:hover{color:var(--ob-gold)}
+.ob-card{max-width:49rem;margin:auto;border:1px solid #ded5c5;border-radius:4px;padding:clamp(1.5rem,5vw,3.75rem);text-align:center;background:#f5f1e8;color:#292724;box-shadow:0 12px 40px #0005}
+.ob-card a{color:inherit}
+.ob-cross{font-size:2rem;line-height:1;color:#746449;margin:0 auto 1.25rem}
+.ob-ornament{width:3rem;height:1px;background:#a99a7c;margin:0 auto 1.75rem}
+.ob-intro{font-size:1rem;color:#625b50;margin-bottom:1rem;white-space:pre-line}
+.ob-name{font-size:clamp(2rem,5vw,3.4rem);font-weight:400;line-height:1.15;letter-spacing:-.025em;margin:.4rem 0;font-family:var(--font-playfair),Georgia,'Times New Roman',serif;overflow-wrap:anywhere}
+.ob-maiden{color:#625b50;margin:.4rem 0}
+.ob-death{margin:1rem 0;color:#625b50;font-size:1rem}
+.ob-body{margin:1.6rem auto 0;max-width:35rem;font-size:1.05rem}
+.ob-body p{margin:.65rem 0;overflow-wrap:anywhere}
+.ob-family{font-style:italic;margin-top:1.6rem;white-space:pre-line}
+.ob-closing{font-size:.95rem;color:#625b50;margin-top:.7rem;white-space:pre-line}
+.ob-cer{margin:2rem auto 0;padding-top:1.65rem;border-top:1px solid #d9d0c0;text-align:left;max-width:35rem}
+.ob-cer h2{font-size:1.5rem;text-align:center;margin:0 0 1.25rem}
+.ob-facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#d9d0c0;border:1px solid #d9d0c0;border-radius:4px;overflow:hidden}
+.ob-fact{background:#eee9df;padding:1rem;min-width:0}
+.ob-fact-wide{grid-column:1/-1}
+.ob-fact dt{font-size:.76rem;letter-spacing:.065em;text-transform:uppercase;font-weight:600;color:#6b6254;margin-bottom:.3rem}
+.ob-fact dd{margin:0;font-size:1rem;font-weight:500;overflow-wrap:anywhere}
+.ob-fact dd span{display:block;color:#625b50;font-size:.9rem;font-weight:400;margin-top:.25rem}
+.ob-fact dd strong{display:block;font-size:1.2rem;font-weight:600}
+.ob-map{display:inline-flex;font-size:.85rem;text-decoration:underline;text-underline-offset:3px;margin-top:.6rem;color:#635338!important}
+.ob-extra{margin-top:1rem;font-size:.95rem;white-space:pre-line}
+.ob-actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin:1.5rem auto 0;max-width:49rem}
+.ob-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.55rem 1.05rem;border:1px solid #49453c;border-radius:5px;text-decoration:none;background:#191816;cursor:pointer;color:#f5f2eb;font:inherit;font-size:.9rem}
+.ob-btn:hover{border-color:var(--ob-gold);background:#24221e}
+.ob-btn-primary{background:var(--ob-gold);border-color:var(--ob-gold);color:#171410!important;font-weight:600}
+.ob-btn-primary:hover{background:#e5cc91}
+.ob-card .ob-btn{color:#f5f2eb}
+.ob-attr{font-size:.86rem;color:var(--ob-muted);margin:1.5rem auto 0;text-align:center;max-width:42rem}
+.ob-attr a{text-decoration:underline;text-underline-offset:3px}
+.ob-list{list-style:none;padding:0;margin:0;display:grid;gap:.65rem}
+.ob-item a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15rem) auto;align-items:center;gap:1.25rem;border:1px solid var(--ob-border);border-radius:8px;padding:1.2rem 1.4rem;text-decoration:none;background:#161615;transition:border-color .15s,background .15s}
+.ob-item a:hover,.ob-item a:focus-visible{border-color:#9c8658;background:#1e1c18}
+.ob-item-person,.ob-item-event{min-width:0}
+.ob-item-name{display:block;font-family:var(--font-playfair),Georgia,serif;font-size:1.45rem;font-weight:400;line-height:1.25;overflow-wrap:anywhere}
+.ob-item-meta{display:block;color:var(--ob-muted);font-size:.86rem;margin-top:.35rem;overflow-wrap:anywhere}
+.ob-item-event{border-left:1px solid var(--ob-border);padding-left:1.25rem}
+.ob-item-label{display:block;text-transform:uppercase;letter-spacing:.075em;font-size:.7rem;font-weight:600;color:var(--ob-gold)}
+.ob-item-date{display:block;font-size:.95rem;font-weight:600;margin-top:.3rem}
+.ob-item-arrow{font-size:1.3rem;color:var(--ob-gold)}
+.ob-hub h2{font-size:clamp(1.45rem,3vw,1.9rem);font-weight:400;margin:0}
+.ob-section{margin-top:2rem}
+.ob-section-head{display:flex;gap:1rem;align-items:baseline;justify-content:space-between;margin-bottom:1rem}
+.ob-count{font-size:.82rem;color:var(--ob-muted)}
+.ob-search{display:flex;flex-wrap:wrap;gap:.65rem;padding:1rem;background:#161615;border:1px solid var(--ob-border);border-radius:8px;align-items:center}
+.ob-search input{flex:1 1 12rem;min-width:0;min-height:48px;padding:.65rem .85rem;border:1px solid #49453c;border-radius:5px;font:inherit;background:#0d0d0c;color:#f5f2eb}
+.ob-search input::placeholder{color:#a7a49d}
+.ob-search .ob-btn{min-height:48px}
+.ob-note{font-size:.95rem;color:var(--ob-muted)}
+.ob-empty{padding:1.4rem;border:1px dashed #49453c;border-radius:8px;color:var(--ob-muted);font-size:.95rem}
+.ob-card .ob-note{color:#625b50}
+.ob-back{display:inline-flex;gap:.5rem;align-items:center;font-size:.9rem;color:var(--ob-muted);margin:1.25rem 0 0;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.ob{padding:1.25rem 1rem 2.5rem}.ob-hub{padding:0 1rem 2.5rem}.ob-card{padding:1.75rem 1rem}.ob-facts{grid-template-columns:1fr}.ob-item a{grid-template-columns:minmax(0,1fr) auto;gap:.65rem;padding:1rem}.ob-item-event{grid-row:2;grid-column:1/-1;border-left:0;border-top:1px solid var(--ob-border);padding:.75rem 0 0}.ob-item-arrow{grid-column:2;grid-row:1}.ob-search{padding:.75rem}.ob-item-name{font-size:1.3rem}}
+@media print{body{background:white!important;color:black!important}header,footer,nav,.ob-actions,.ob-crumbs,[data-phone-location="sticky_mobile_bar"]{display:none!important}.ob{padding:0;max-width:none}.ob-card{box-shadow:none;border:0;background:white;color:black;padding:1rem;max-width:none}.ob-attr{color:#555}.ob-facts{break-inside:avoid}.ob-map{display:none}}
 </style>`
 
 const deathLine = (o: PublicObituary) =>
   [o.person.died_verb, o.person.death_date ? plDate(o.person.death_date) : null, o.person.age_text].filter(Boolean).join(' ')
 
-/** One obituary: article HTML for the detail page. */
+/** One obituary: a quiet memorial followed by clearly structured ceremony information. */
 export function renderDetail(o: PublicObituary): string {
   const c = o.ceremony
   const b = o.burial
+  const date = plDayDate(c.date)
   const place = [c.location, c.location_address].filter(Boolean).join(', ')
-  const cemetery = [b.cemetery, b.cemetery_address].filter(Boolean).join(', ')
-  const when = c.date ? `${plDayDate(c.date)}${c.time ? `, godz. ${esc(c.time)}` : ''}` : ''
-  const mapQuery = cemetery || place
-  return `${STYLE}<div class="ob">
-<nav class="ob-crumbs" aria-label="Okruszki"><a href="/">Strona główna</a> › <a href="${BASE_PATH}">Nekrologi Łódź</a> › <span aria-current="page">${esc(o.person.display_name)}</span></nav>
-<article class="ob-card" aria-labelledby="ob-name">
-${o.presentation.symbol === 'cross' ? '<div class="ob-cross" aria-hidden="true">✝</div>' : ''}
-${o.texts.intro ? `<p class="ob-intro">${esc(o.texts.intro)}</p>` : ''}
-<h1 class="ob-name" id="ob-name">${esc(o.person.display_name)}</h1>
-${o.person.maiden_name ? `<p class="ob-maiden">z domu ${esc(o.person.maiden_name)}</p>` : ''}
-${deathLine(o) ? `<p class="ob-death">${esc(deathLine(o))}</p>` : ''}
-${o.texts.body ? `<div class="ob-body">${paragraphs(o.texts.body)}</div>` : ''}
-${when || place || cemetery ? `<dl class="ob-cer">
-${when ? `<dt>Pogrzeb</dt><dd>${when}</dd>` : ''}
-${c.start_location ? `<dt>Wyprowadzenie</dt><dd>${esc(c.start_location)}</dd>` : ''}
-${place ? `<dt>Ceremonia</dt><dd>${esc(place)}</dd>` : ''}
-${cemetery ? `<dt>Cmentarz</dt><dd>${esc(cemetery)}</dd>` : ''}
-${c.extra ? `<dd>${esc(c.extra)}</dd>` : ''}
-</dl>` : ''}
-${o.texts.family_message ? `<p class="ob-family">${esc(o.texts.family_message)}</p>` : ''}
-${o.texts.closing ? `<p class="ob-closing">${esc(o.texts.closing)}</p>` : ''}
-<div class="ob-actions">
-${mapQuery ? `<a class="ob-btn" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(mapQuery)}" target="_blank" rel="noopener">Pokaż na mapie</a>` : ''}
-<button type="button" class="ob-btn" onclick="window.print()">Drukuj</button>
-<button type="button" class="ob-btn" data-share>Udostępnij</button>
-</div>
-</article>
-${o.business.name ? `<p class="ob-attr">Nekrolog opublikował ${esc(o.business.name)}${o.business.phone ? `, tel. <a href="tel:${esc(o.business.phone.replace(/[^+\d]/g, ''))}">${esc(o.business.phone)}</a>` : ''}. Pod tym numerem rodzina może poprosić o zmianę lub usunięcie nekrologu.</p>` : ''}
-</div>
-`
+  const cemetery = [b.cemetery, b.cemetery_address, b.city].filter(Boolean).join(', ')
+  const map = (query: string) => '<a class="ob-map" href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(query) + '" target="_blank" rel="noopener">Pokaż na mapie ↗</a>'
+  const fact = (label: string, value: string, wide = false) => '<div class="ob-fact' + (wide ? ' ob-fact-wide' : '') + '"><dt>' + label + '</dt><dd>' + value + '</dd></div>'
+  const facts = [
+    date ? fact('Data pogrzebu', '<strong>' + esc(date) + '</strong>') : '',
+    c.time ? fact('Godzina', '<strong>' + esc(c.time.slice(0,5)) + '</strong>') : '',
+    c.start_location ? fact('Wyprowadzenie', esc(c.start_location), true) : '',
+    place ? fact('Miejsce ceremonii', esc(c.location || c.location_address) + (c.location && c.location_address ? '<span>' + esc(c.location_address) + '</span>' : '') + map(place), true) : '',
+    (b.cemetery || b.cemetery_address) ? fact('Cmentarz', esc(b.cemetery || b.cemetery_address) + (b.cemetery && b.cemetery_address ? '<span>' + esc(b.cemetery_address) + '</span>' : '') + map(cemetery), true) : '',
+  ].filter(Boolean).join('')
+  return STYLE + '<div class="ob">' +
+    '<nav class="ob-crumbs" aria-label="Nawigacja nekrologu"><a href="' + BASE_PATH + '">← Wszystkie nekrologi</a></nav>' +
+    '<article class="ob-card" aria-labelledby="ob-name">' +
+    (o.presentation.symbol === 'cross' ? '<div class="ob-cross" aria-hidden="true">✝</div>' : '<div class="ob-ornament" aria-hidden="true"></div>') +
+    (o.texts.intro ? '<p class="ob-intro">' + esc(o.texts.intro) + '</p>' : '') +
+    '<h1 class="ob-name" id="ob-name">' + esc(o.person.display_name) + '</h1>' +
+    (o.person.maiden_name ? '<p class="ob-maiden">z domu ' + esc(o.person.maiden_name) + '</p>' : '') +
+    (deathLine(o) ? '<p class="ob-death">' + esc(deathLine(o)) + '</p>' : '') +
+    (o.texts.body ? '<div class="ob-body">' + paragraphs(o.texts.body) + '</div>' : '') +
+    '<section class="ob-cer" aria-labelledby="ob-cer-title"><h2 id="ob-cer-title">Informacje o pogrzebie</h2>' +
+    (facts ? '<dl class="ob-facts">' + facts + '</dl>' : '<p class="ob-note">Nie podano jeszcze szczegółów uroczystości.</p>') +
+    (c.extra ? '<p class="ob-extra">' + esc(c.extra) + '</p>' : '') + '</section>' +
+    (o.texts.family_message ? '<p class="ob-family">' + esc(o.texts.family_message) + '</p>' : '') +
+    (o.texts.closing ? '<p class="ob-closing">' + esc(o.texts.closing) + '</p>' : '') +
+    '</article><div class="ob-actions"><button type="button" class="ob-btn ob-btn-primary" data-share>Udostępnij nekrolog</button><button type="button" class="ob-btn" onclick="window.print()">Drukuj</button></div>' +
+    (o.business.name ? '<p class="ob-attr">Nekrolog opublikował ' + esc(o.business.name) + (o.business.phone ? ', tel. <a href="tel:' + esc(o.business.phone.replace(/[^+\d]/g, '')) + '">' + esc(o.business.phone) + '</a>' : '') + '. Pod tym numerem rodzina może poprosić o zmianę lub usunięcie nekrologu.</p>' : '') +
+    '</div>'
 }
 
 /** <head> additions for a detail page. */
@@ -223,25 +253,27 @@ export function renderUnavailable(): string {
 }
 
 function itemHtml(i: ListItem): string {
-  const meta = [
-    i.ceremony.date ? `pogrzeb ${plDayDate(i.ceremony.date)}${i.ceremony.time ? `, godz. ${esc(i.ceremony.time)}` : ''}` : null,
-    i.cemetery ? esc(i.cemetery) : null,
-  ].filter(Boolean).join(' · ')
-  const death = [i.died_verb, i.death_date ? plDate(i.death_date) : null, i.age != null ? `w wieku ${i.age === 1 ? '1 roku' : `${i.age} lat`}` : null].filter(Boolean).join(' ')
-  return `<li class="ob-item"><a href="${pathFor(i.slug)}"><span class="ob-item-name">${esc(i.name)}</span>${death ? `<span class="ob-item-meta"> · ${esc(death)}</span>` : ''}${meta ? `<br><span class="ob-item-meta">${meta}</span>` : ''}</a></li>`
+  const date = plDayDate(i.ceremony.date)
+  const death = [i.died_verb, i.death_date ? plDate(i.death_date) : null, i.age != null ? 'w wieku ' + i.age + (i.age === 1 ? ' roku' : ' lat') : null].filter(Boolean).join(' ')
+  const place = [i.ceremony.location, i.cemetery].filter(Boolean).filter((v, idx, all) => all.indexOf(v) === idx).join(' · ')
+  return '<li class="ob-item"><a href="' + pathFor(i.slug) + '"><div class="ob-item-person"><span class="ob-item-name">' + esc(i.name) + '</span>' +
+    (death ? '<span class="ob-item-meta">' + esc(death) + '</span>' : '') +
+    '</div><div class="ob-item-event"><span class="ob-item-label">Pogrzeb</span><span class="ob-item-date">' + esc(date || 'Termin niepodany') + (i.ceremony.time ? ' · ' + esc(i.ceremony.time.slice(0,5)) : '') + '</span>' +
+    (place ? '<span class="ob-item-meta">' + esc(place) + '</span>' : '') +
+    '</div><span class="ob-item-arrow" aria-hidden="true">›</span></a></li>'
 }
 
 /** Hub section: search, upcoming funerals, latest obituaries (or search results). */
 export function renderHub(p: { q: string | null; upcoming: ListItem[]; latest: ListItem[]; results: ListItem[] | null; unavailable: boolean }): string {
-  const list = (items: ListItem[], empty: string) => (items.length ? `<ul class="ob-list">${items.map(itemHtml).join('')}</ul>` : `<p class="ob-note">${empty}</p>`)
-  const search = `<form class="ob-search" method="get" action="${BASE_PATH}" role="search"><label class="sr-only" for="ob-q">Szukaj nekrologu po nazwisku</label><input id="ob-q" name="q" type="search" minlength="2" maxlength="60" placeholder="Szukaj po imieniu lub nazwisku" value="${esc(p.q ?? '')}"><button class="ob-btn" type="submit">Szukaj</button></form>`
-  if (p.unavailable) {
-    return `${STYLE}<section class="ob-hub" aria-labelledby="ob-hub-title"><h2 id="ob-hub-title">Nekrologi</h2><p class="ob-note">Lista nekrologów jest chwilowo niedostępna. Spróbuj za kilka minut lub zadzwoń: <a href="tel:+48602274661">+48 602 274 661</a>.</p></section>`
-  }
-  if (p.results) {
-    return `${STYLE}<section class="ob-hub" aria-labelledby="ob-hub-title"><h2 id="ob-hub-title">Wyniki wyszukiwania</h2>${search}${list(p.results, 'Nie znaleziono nekrologu o takim imieniu lub nazwisku.')}<p class="ob-note"><a href="${BASE_PATH}">Wszystkie nekrologi</a></p></section>`
-  }
-  return `${STYLE}<section class="ob-hub" aria-labelledby="ob-hub-title"><h2 id="ob-hub-title">Najbliższe pogrzeby</h2>${search}${list(p.upcoming, 'Nie ma zaplanowanych pogrzebów z opublikowanym nekrologiem.')}<h2>Ostatnio opublikowane nekrologi</h2>${list(p.latest, 'Nie ma jeszcze opublikowanych nekrologów.')}</section>`
+  const list = (items: ListItem[], empty: string) => items.length ? '<ul class="ob-list">' + items.map(itemHtml).join('') + '</ul>' : '<p class="ob-empty">' + empty + '</p>'
+  const section = (id: string, title: string, items: ListItem[], empty: string) => '<section class="ob-section" aria-labelledby="' + id + '"><div class="ob-section-head"><h2 id="' + id + '">' + title + '</h2>' + (items.length ? '<span class="ob-count">' + items.length + '</span>' : '') + '</div>' + list(items, empty) + '</section>'
+  const search = '<form class="ob-search" method="get" action="' + BASE_PATH + '" role="search"><label class="sr-only" for="ob-q">Szukaj nekrologu po imieniu lub nazwisku</label><input id="ob-q" name="q" type="search" minlength="2" maxlength="60" placeholder="Wpisz imię lub nazwisko…" value="' + esc(p.q ?? '') + '"><button class="ob-btn ob-btn-primary" type="submit">Szukaj</button></form>'
+  if (p.unavailable) return STYLE + '<div class="ob-hub">' + search + '<section class="ob-section"><p class="ob-empty">Lista nekrologów jest chwilowo niedostępna. Spróbuj za kilka minut lub zadzwoń: <a href="tel:+48602274661">+48 602 274 661</a>.</p></section></div>'
+  if (p.results) return STYLE + '<div class="ob-hub">' + search + section('ob-results', 'Wyniki wyszukiwania', p.results, 'Nie znaleziono nekrologu o takim imieniu lub nazwisku.') + '<a class="ob-back" href="' + BASE_PATH + '">← Wszystkie nekrologi</a></div>'
+  const upcomingIds = new Set(p.upcoming.map(i => i.id))
+  const latest = p.latest.filter(i => !upcomingIds.has(i.id))
+  const latestEmpty = p.latest.length ? 'Najnowsze ogłoszenia znajdują się w sekcji powyżej.' : 'Nie ma jeszcze opublikowanych nekrologów.'
+  return STYLE + '<div class="ob-hub">' + search + section('ob-upcoming', 'Najbliższe pogrzeby', p.upcoming, 'Nie ma zaplanowanych pogrzebów z opublikowanym nekrologiem.') + section('ob-latest', 'Ostatnio opublikowane nekrologi', latest, latestEmpty) + '</div>'
 }
 
 /** Puts the rendered parts into a static page built by Next (the shell). String-based so it is testable. */
