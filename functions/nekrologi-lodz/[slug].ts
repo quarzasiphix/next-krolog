@@ -1,8 +1,8 @@
-// /nekrologi-lodz/<slug>: one obituary from the KsięgaI API, rendered into the static shell /nekrologi-szablon.
-// 200 page | 410 withdrawn (noindex) | 404 unknown | 503 outage (last good copy if there is one).
+// /nekrologi-lodz/<slug>: render the public obituary into the static Next shell.
+// The initial HTML is also supplied to the hydration component, which revalidates it.
 import { getObituary, type ObituaryEnv } from '../_lib/obituaryApi'
-import { detailHead, injectPage, renderDetail, renderGone, renderUnavailable } from '../_lib/obituaryHtml'
-import { cachedFresh, cachedLastGood, forget, remember } from '../_lib/edgeCache'
+import { detailHead, injectPage, seedDetail, renderDetail, renderGone, renderMissing, renderUnavailable } from '../_lib/obituaryHtml'
+import { cachedFresh, forget, remember } from '../_lib/edgeCache'
 import { htmlHeaders } from '../_lib/headers'
 
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -19,40 +19,53 @@ async function notFound(env: ObituaryEnv, request: Request): Promise<Response> {
   return new Response(res.ok ? await res.text() : 'Nie znaleziono', { status: 404, headers: htmlHeaders(request, { 'cache-control': 'public, max-age=60' }) })
 }
 
+async function loadDetail(env: ObituaryEnv, slug: string, url: URL) {
+  const r = await getObituary(env, slug)
+  if (r.kind === 'ok') return { status: 200, html: renderDetail(r.data), head: detailHead(r.data) }
+  const status = r.kind === 'gone' ? 410 : r.kind === 'missing' ? 404 : 503
+  const label = status === 410 ? 'Nekrolog wycofany' : status === 404 ? 'Nie znaleziono nekrologu' : 'Nekrolog chwilowo niedostępny'
+  return {
+    status,
+    html: status === 410 ? renderGone() : status === 404 ? renderMissing() : renderUnavailable(),
+    head: { title: label + ' | Nekrolog Łódź', description: label + '.', canonical: url.origin + '/nekrologi-lodz', robots: 'noindex, follow', extra: '' },
+  }
+}
+
 export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
   const { request, env } = ctx
   const raw = Array.isArray(ctx.params.slug) ? ctx.params.slug[0] : ctx.params.slug
   const slug = (raw ?? '').toLowerCase()
   if (!SLUG_RE.test(slug) || slug.length > 120) return notFound(env, request)
   const url = new URL(request.url)
-  // One canonical form: lowercase, no query string.
-  if (raw !== slug || url.search) return Response.redirect(`${url.origin}/nekrologi-lodz/${slug}`, 301)
+  const canonicalPath = '/nekrologi-lodz/' + slug
+  const live = url.searchParams.get('live') === '1' && [...url.searchParams.keys()].length === 1
+  if (raw !== slug || (url.search && !live)) return Response.redirect(url.origin + canonicalPath, 301)
 
-  const fresh = await cachedFresh(request.url)
-  if (fresh) return fresh
-
-  const r = await getObituary(env, slug)
-  if (r.kind === 'ok') {
-    const page = injectPage(await shell(env, request), { slot: 'detail', html: renderDetail(r.data), head: detailHead(r.data) })
-    const headers = htmlHeaders(request, { 'cache-control': 'public, max-age=60', ...(r.data.robots.index ? {} : { 'x-robots-tag': 'noindex' }) })
-    ctx.waitUntil(remember(request.url, page, headers))
-    return new Response(page, { status: 200, headers })
+  if (!live) {
+    const fresh = await cachedFresh(request.url)
+    if (fresh) return fresh
   }
-  if (r.kind === 'gone') {
-    ctx.waitUntil(forget(request.url))
-    const page = injectPage(await shell(env, request), {
-      slot: 'detail', html: renderGone(),
-      head: { title: 'Nekrolog wycofany | Nekrolog Łódź', description: 'Ten nekrolog został wycofany.', canonical: `${url.origin}/nekrologi-lodz`, robots: 'noindex, follow', extra: '' },
-    })
-    return new Response(page, { status: 410, headers: htmlHeaders(request, { 'cache-control': 'public, max-age=60', 'x-robots-tag': 'noindex' }) })
-  }
-  if (r.kind === 'missing') return notFound(env, request)
 
-  const good = await cachedLastGood(request.url)
-  if (good) return new Response(good.body, { status: 200, headers: { ...Object.fromEntries(good.headers), 'cache-control': 'no-store', 'x-obituary-stale': '1' } })
-  const page = injectPage(await shell(env, request), {
-    slot: 'detail', html: renderUnavailable(),
-    head: { title: 'Nekrolog chwilowo niedostępny | Nekrolog Łódź', description: 'Nekrolog chwilowo niedostępny.', canonical: `${url.origin}/nekrologi-lodz`, robots: 'noindex, follow', extra: '' },
+  const result = await loadDetail(env, slug, url)
+  if (result.status === 410 || result.status === 404) ctx.waitUntil(forget(url.origin + canonicalPath))
+  const { extra, ...meta } = result.head
+  const payload = { path: url.pathname, html: result.html, ...meta }
+
+  if (live) {
+    return new Response(JSON.stringify(payload), { status: result.status, headers: htmlHeaders(request, {
+      'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex',
+      ...(result.status === 503 ? { 'retry-after': '120' } : {}),
+    }) })
+  }
+
+  if (result.status === 404) return notFound(env, request)
+  const page = seedDetail(injectPage(await shell(env, request), { slot: 'detail', html: result.html, head: result.head }), payload)
+  const headers = htmlHeaders(request, {
+    'cache-control': result.status === 503 ? 'no-store' : 'public, max-age=60',
+    ...(meta.robots.startsWith('noindex') ? { 'x-robots-tag': 'noindex' } : {}),
+    ...(result.status === 503 ? { 'retry-after': '120' } : {}),
   })
-  return new Response(page, { status: 503, headers: htmlHeaders(request, { 'cache-control': 'no-store', 'retry-after': '120', 'x-robots-tag': 'noindex' }) })
+  // Do not show a stale copy containing personal data during an API outage.
+  if (result.status === 200) ctx.waitUntil(remember(request.url, page, headers))
+  return new Response(page, { status: result.status, headers })
 }
