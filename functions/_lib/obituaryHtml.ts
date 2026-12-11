@@ -214,7 +214,7 @@ export function renderDetail(v: ObituaryView): string {
     `<div class="ob-detail-actions" aria-label="Działania">` +
     (calendar ? `<a class="ob-action-card" href="${v.path}.ics" download data-ob-track="calendar">${actionIcon('calendar')}<span>Dodaj do kalendarza</span></a>` : '') +
     `<button type="button" class="ob-action-card" data-share data-ob-track="share">${actionIcon('share')}<span>Udostępnij nekrolog</span></button>` +
-    (v.klepsydraImage ? `<a class="ob-action-card" href="${v.path}.klepsydra#print" target="_blank" rel="noopener" data-ob-track="print">${actionIcon('print')}<span>Wydrukuj nekrolog</span></a>` :
+    (v.klepsydraImage ? `<button type="button" class="ob-action-card" data-print-notice data-ob-track="print">${actionIcon('print')}<span>Wydrukuj nekrolog</span></button>` :
       v.klepsydraUrl ? `<a class="ob-action-card" href="${esc(v.klepsydraUrl)}" target="_blank" rel="noopener" data-ob-track="print">${actionIcon('print')}<span>Wydrukuj nekrolog</span></a>` :
       `<button type="button" class="ob-action-card" data-print data-ob-track="print">${actionIcon('print')}<span>Wydrukuj nekrolog</span></button>`) +
     (v.klepsydraUrl ? `<a class="ob-action-card" href="${v.klepsydraImage ? v.path + '.klepsydra' : esc(v.klepsydraUrl)}" target="_blank" rel="noopener" data-ob-track="klepsydra">${actionIcon('notice')}<span>Klepsydra</span></a>` : '') +

@@ -54,6 +54,56 @@ function serverHtml(name: SlotName): string {
   return document.querySelector(selector(name))?.innerHTML ?? ''
 }
 
+// Print from the existing document, not from a newly opened tab (mobile browsers
+// may suppress an automatic print dialog in a new tab). The isolated print
+// layout is installed only for the duration of a notice print.
+function printKlepsydra(image: HTMLImageElement) {
+  const root = document.createElement('div')
+  root.id = 'ob-notice-print-root'
+  root.hidden = true
+  const portrait = (Number(image.getAttribute('height')) || image.naturalHeight) > (Number(image.getAttribute('width')) || image.naturalWidth)
+  const width = portrait ? 190 : 277
+  const height = portrait ? 277 : 190
+  const style = document.createElement('style')
+  style.textContent = `
+@page{size:A4 ${portrait ? 'portrait' : 'landscape'};margin:10mm}
+@media print{
+html:has(body.ob-print-notice),body.ob-print-notice{margin:0!important;padding:0!important;width:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;background:white!important}
+body.ob-print-notice > :not(#ob-notice-print-root){display:none!important}
+body.ob-print-notice > #ob-notice-print-root{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:${width}mm;height:${height - 1}mm;margin:0!important;padding:0!important;break-inside:avoid}
+#ob-notice-print-root img{display:block;width:100%;height:100%;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}`
+  const copy = document.createElement('img')
+  copy.alt = image.alt
+  copy.loading = 'eager'
+  const cleanup = () => {
+    window.removeEventListener('afterprint', cleanup)
+    document.body.classList.remove('ob-print-notice')
+    root.remove()
+    style.remove()
+  }
+  root.appendChild(copy)
+  document.body.appendChild(root)
+  copy.src = image.currentSrc || image.src
+  const print = () => {
+    if (!copy.naturalWidth) { cleanup(); return }
+    document.head.appendChild(style)
+    document.body.classList.add('ob-print-notice')
+    window.addEventListener('afterprint', cleanup, { once: true })
+    try { window.print() } catch { cleanup() }
+  }
+  // With the already loaded/cached image, keep the print call in the click
+  // handler whenever possible. Otherwise wait for actual load, not a timer.
+  if (copy.complete && copy.naturalWidth) print()
+  else {
+    copy.addEventListener('load', print, { once: true })
+    copy.addEventListener('error', () => {
+      cleanup()
+      window.alert('Nie udało się wczytać klepsydry. Spróbuj ponownie.')
+    }, { once: true })
+  }
+}
+
 const FALLBACK = '<div class="mx-auto max-w-[60rem] px-5 py-6 text-[#c9c5bc]"><p>Nie udało się wczytać listy. <a class="underline" href="">Odśwież stronę</a></p></div>'
 
 export default function ObituarySlot({ name, className }: { name: SlotName; className?: string }) {
@@ -110,6 +160,11 @@ export default function ObituarySlot({ name, className }: { name: SlotName; clas
     const target = event.target instanceof Element ? event.target : null
     const tracked = target?.closest<HTMLElement>('[data-ob-track]')
     if (tracked && posthog) posthog.capture('obituary_action', { action: tracked.dataset.obTrack, page: name })
+    if (target?.closest('[data-print-notice]')) {
+      const image = ref.current?.querySelector<HTMLImageElement>('.ob-kl-section img')
+      if (image && !document.getElementById('ob-notice-print-root')) printKlepsydra(image)
+      return
+    }
     if (target?.closest('[data-print]')) {
       window.print()
       return
