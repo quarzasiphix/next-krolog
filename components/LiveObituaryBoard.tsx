@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 const REFRESH_MS = 30_000
-const ERROR_HTML = '<section class="mx-auto max-w-6xl px-4 py-6"><h2 class="text-xl font-semibold">Nekrologi</h2><p class="mt-2 text-gray-300">Lista nekrologów jest chwilowo niedostępna. Spróbuj ponownie za chwilę.</p></section>'
+const ERROR_HTML = '<section class="mx-auto max-w-[65rem] px-5 pb-10 pt-2"><h2 class="text-xl font-semibold">Nekrologi</h2><p class="mt-2 text-gray-300">Lista nekrologów jest chwilowo niedostępna. Spróbuj ponownie za chwilę.</p></section>'
 const EMPTY = { __html: '' }
 
 // Pages Functions inject the first render into this otherwise empty static slot.
@@ -97,5 +97,5 @@ export default function LiveObituaryBoard() {
     }
   }, [])
 
-  return <div ref={ref} data-obituary-slot="hub" className="bg-black/95" dangerouslySetInnerHTML={EMPTY} suppressHydrationWarning />
+  return <div ref={ref} data-obituary-slot="hub" className="relative bg-[#10100f]" dangerouslySetInnerHTML={EMPTY} suppressHydrationWarning />
 }
