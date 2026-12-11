@@ -4,7 +4,7 @@
 //   <slug>.ics   calendar file (Europe/Warsaw)
 // Status: 200 | 410 withdrawn (no personal data) | 404 unknown | 503 outage (the last good HTML copy if there is one).
 import { getObituary, type ObituaryEnv } from '../_lib/obituaryApi'
-import { detailHead, injectPage, plainHead, renderDetail, renderGone, renderMissing, renderUnavailable } from '../_lib/obituaryHtml'
+import { detailHead, injectPage, plainHead, renderDetail, renderGone, renderMissing, renderUnavailable, renderNoticePrint } from '../_lib/obituaryHtml'
 import { obituaryIcs, obituaryJson, obituaryMarkdown } from '../_lib/obituaryData'
 import { BASE_PATH, SLUG_RE, toView } from '../_lib/obituaryModel'
 import { cachedFresh, cachedLastGood, forget, remember } from '../_lib/edgeCache'
@@ -12,7 +12,7 @@ import { dataHeaders, htmlHeaders } from '../_lib/headers'
 import { shell } from '../_lib/shell'
 
 type Ctx = { request: Request; env: ObituaryEnv; params: { slug?: string | string[] }; waitUntil(p: Promise<unknown>): void }
-type Format = 'html' | 'md' | 'json' | 'ics'
+type Format = 'html' | 'md' | 'json' | 'ics' | 'klepsydra'
 
 async function notFound(env: ObituaryEnv, request: Request): Promise<Response> {
   const page = injectPage(await shell(env, request), {
@@ -23,7 +23,7 @@ async function notFound(env: ObituaryEnv, request: Request): Promise<Response> {
 }
 
 function parse(raw: string): { slug: string; format: Format } {
-  const m = /^(.*?)\.(md|json|ics)$/.exec(raw)
+  const m = /^(.*?)\.(md|json|ics|klepsydra)$/.exec(raw)
   return m ? { slug: m[1], format: m[2] as Format } : { slug: raw, format: 'html' }
 }
 
@@ -53,6 +53,10 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
   if (r.kind === 'ok') {
     const view = toView(r.data)
     const noindex = view.indexable ? {} : { 'x-robots-tag': 'noindex' }
+    if (format === 'klepsydra') {
+      const page = renderNoticePrint(view)
+      return new Response(page || 'Klepsydra nie jest dostępna.', { status: page ? 200 : 404, headers: htmlHeaders(request, { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' }) })
+    }
     if (format === 'json') return new Response(JSON.stringify(obituaryJson(view)), { headers: dataHeaders(request, 'json', view.url, { 'cache-control': 'public, max-age=60' }) })
     if (format === 'md') return new Response(obituaryMarkdown(view), { headers: dataHeaders(request, 'md', view.url, { 'cache-control': 'public, max-age=60' }) })
     if (format === 'ics') {
