@@ -6,6 +6,7 @@ import { SITE_URL, BUSINESS_INFO } from '@/lib/constants'
 import FAQSchema from '@/components/structured-data/FAQSchema'
 import BreadcrumbSchema from '@/components/structured-data/BreadcrumbSchema'
 import { BreadcrumbController } from '@/components/breadcrumb-context'
+import LiveObituaryBoard from '@/components/LiveObituaryBoard'
 
 const APP_URL = 'https://klepsydra.nekrolog-lodz.com'
 
@@ -135,9 +136,8 @@ export default function NekrologiLodzPage() {
         </div>
       </section>
 
-      {/* Live list from KsięgaI, filled by functions/nekrologi-lodz/index.ts. Empty in the static build;
-          dangerouslySetInnerHTML keeps React from replacing the server-inserted list during hydration. */}
-      <div data-obituary-slot="hub" className="bg-black/95" dangerouslySetInnerHTML={{ __html: '' }} suppressHydrationWarning />
+      {/* Server-injected board remains indexable; the client revalidates it after hydration. */}
+      <LiveObituaryBoard />
 
       <section className="py-16 bg-black/95">
         <div className="container mx-auto px-4">
