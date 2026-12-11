@@ -30,7 +30,7 @@ export default function HomePageClient() {
             <h1 className="font-playfair text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">Nekrolog Łódź – zakład pogrzebowy w Łodzi</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-gray-200 md:text-xl">Pomożemy Państwu zorganizować pogrzeb i dopełnić formalności. Jesteśmy dostępni przez całą dobę, również w niedziele i święta.</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a href={phone} data-phone-location="hero" className={primaryButton.replace("inline-flex", "hidden md:inline-flex")}><Phone className="h-5 w-5" aria-hidden /> 602 274 661 · 24/7</a>
+              <a id="home-phone-cta" href={phone} data-phone-location="hero" className={primaryButton}><Phone className="h-5 w-5" aria-hidden /> 602 274 661 · 24/7</a>
               <Link href="/poradnik/co-zrobic-po-smierci" className={secondaryButton}>Co zrobić po śmierci bliskiej osoby?</Link>
             </div>
             <p className="mt-5 text-sm text-gray-300">Pogrzeb bez zaliczki · Łódź i okolice · ul. Legionów 48</p>
