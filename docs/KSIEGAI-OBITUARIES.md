@@ -152,3 +152,8 @@ Full description of the formats and rules: [OBITUARY-PUBLIC-CONTRACT.md](OBITUAR
   the server HTML, fetches only when a client-side navigation left the slot empty, and puts back the head tags
   (title, robots, canonical) the Function wrote. The shell no longer carries a canonical or robots tag of its own.
 - `_redirects` do not apply to Function routes: the legacy cemetery aliases are excluded in `public/_routes.json`.
+
+## 10. Planned optional flower orders (2026-12-11)
+
+- [ ] Design and pilot personal flowers and shared floral tributes on eligible obituaries, with family opt-in and fulfillment through KsięgaI.
+- Implementation checklist and release gates: [OBITUARY-FLOWERS.md](OBITUARY-FLOWERS.md). No change to the live obituary contract until the new capability is implemented and approved.
