@@ -1,8 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { Phone, Check, ArrowRight } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
-import { SITE_URL, BUSINESS_INFO } from '@/lib/constants'
+import { Phone, ArrowRight, ChevronDown } from 'lucide-react'
+import { SITE_URL } from '@/lib/constants'
 import FAQSchema from '@/components/structured-data/FAQSchema'
 import BreadcrumbSchema from '@/components/structured-data/BreadcrumbSchema'
 import { BreadcrumbController } from '@/components/breadcrumb-context'
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
     absolute: 'Nekrologi Łódź – Ogłoszenia Pogrzebowe i Klepsydry | Nekrolog Łódź',
   },
   description:
-    'Nekrologi w Łodzi – jak znaleźć i jak zamieścić ogłoszenie pogrzebowe. Klepsydry na cmentarzach Doły, Zarzew, Radogoszcz i innych. Darmowy generator klepsydry online oraz pomoc całodobowa. Tel: +48 602 274 661.',
+    'Aktualne nekrologi w Łodzi i okolicach. Wyszukaj osobę zmarłą, sprawdź datę, godzinę i miejsce pogrzebu. Informacje o cmentarzach i bezpłatny generator klepsydry.',
   keywords: [
     'nekrologi łódź',
     'łódź nekrologi',
@@ -31,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Nekrologi Łódź – Ogłoszenia Pogrzebowe i Klepsydry',
     description:
-      'Jak znaleźć i jak zamieścić nekrolog w Łodzi. Klepsydry na łódzkich cmentarzach, darmowy generator online i pomoc całodobowa.',
+      'Aktualne ogłoszenia pogrzebowe w Łodzi. Wyszukaj nekrolog i sprawdź informacje o uroczystości.',
     url: `${SITE_URL}/nekrologi-lodz`,
     type: 'website',
   },
@@ -72,12 +71,12 @@ const breadcrumbs = [
 ]
 
 const cemeteryLinks: [string, string][] = [
-  ['Nekrologi – Cmentarz Doły', '/cmentarze-lodz/doly'],
-  ['Nekrologi – Cmentarz Zarzew', '/cmentarze-lodz/zarzew'],
-  ['Nekrologi – Cmentarz Radogoszcz (św. Rocha)', '/cmentarze-lodz/radogoszcz'],
-  ['Nekrologi – Stary Cmentarz (Ogrodowa)', '/cmentarze-lodz/stary'],
-  ['Nekrologi – Cmentarz na Mani', '/cmentarze-lodz/mania'],
-  ['Nekrologi – Cmentarz na Kurczakach', '/cmentarze-lodz/kurczaki'],
+  ['Cmentarz Doły', '/cmentarze-lodz/doly'],
+  ['Cmentarz Zarzew', '/cmentarze-lodz/zarzew'],
+  ['Cmentarz Radogoszcz (św. Rocha)', '/cmentarze-lodz/radogoszcz'],
+  ['Stary Cmentarz (Ogrodowa)', '/cmentarze-lodz/stary'],
+  ['Cmentarz na Mani', '/cmentarze-lodz/mania'],
+  ['Cmentarz na Kurczakach', '/cmentarze-lodz/kurczaki'],
 ]
 
 export default function NekrologiLodzPage() {
@@ -88,11 +87,11 @@ export default function NekrologiLodzPage() {
     url: `${SITE_URL}/nekrologi-lodz`,
     name: 'Nekrologi Łódź – Ogłoszenia Pogrzebowe i Klepsydry',
     description:
-      'Jak znaleźć i jak zamieścić nekrolog w Łodzi. Klepsydry na łódzkich cmentarzach, darmowy generator online i całodobowa pomoc zakładu pogrzebowego Nekrolog Łódź.',
+      'Aktualne ogłoszenia pogrzebowe w Łodzi, wyszukiwarka nekrologów, informacje o cmentarzach i generator klepsydry.',
     inLanguage: 'pl-PL',
     isPartOf: { '@id': `${SITE_URL}/#website` },
     about: { '@id': `${SITE_URL}/#funeral-home` },
-    dateModified: '2026-09-09',
+    dateModified: '2026-12-11',
   }
 
   return (
@@ -102,172 +101,65 @@ export default function NekrologiLodzPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <BreadcrumbController overrides={[{ segment: 'nekrologi-lodz', label: 'Nekrologi Łódź' }]} />
 
-      <section className="relative min-h-[40vh] bg-gradient-to-b from-black via-black/95 to-black/90 py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-playfair font-medium mb-6 text-white leading-tight">
-              Nekrologi Łódź
-            </h1>
-            <div className="w-24 h-1 bg-primary mx-auto mb-8" />
-            <p className="text-xl md:text-2xl text-gray-200 mb-6 leading-relaxed">
-              Ogłoszenia pogrzebowe i klepsydry – jak je znaleźć i jak zamieścić
-            </p>
-            <p className="text-lg text-gray-300 mb-8">
-              Zakład Pogrzebowy Nekrolog Łódź – Jolanta Kostowska pomaga rodzinom przygotować nekrologi,
-              klepsydry i zawiadomienia o uroczystościach pogrzebowych. Działamy całą dobę, 7 dni w tygodniu.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <a
-                href="tel:+48602274661"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-8 py-4 text-lg font-medium text-black transition hover:bg-primary/90 w-full sm:w-auto"
-              >
-                <Phone className="h-5 w-5" />
-                <span>+48 602 274 661</span>
-              </a>
-              <a
-                href={`${APP_URL}/generator`}
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-primary/30 bg-black/50 px-8 py-4 text-lg font-medium text-white transition hover:bg-black/70 w-full sm:w-auto"
-              >
-                Darmowy generator klepsydry
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <div className="relative bg-[#10100f]">
+        <section className="mx-auto max-w-[65rem] px-5 pb-6 pt-10 md:pt-14">
+          <p className="mb-3 text-xs font-medium uppercase tracking-[0.16em] text-[#d7ba78]">Ogłoszenia pogrzebowe</p>
+          <h1 className="font-playfair text-4xl font-normal leading-tight text-[#f5f2eb] md:text-5xl">Nekrologi Łódź</h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#b8b6b0] md:text-lg">
+            Znajdź nekrolog i sprawdź datę, godzinę oraz miejsce pożegnania bliskiej osoby.
+          </p>
+        </section>
 
-      {/* Server-injected board remains indexable; the client revalidates it after hydration. */}
-      <LiveObituaryBoard />
+        {/* Server-injected board remains indexable; client revalidates it after hydration. */}
+        <LiveObituaryBoard />
 
-      <section className="py-16 bg-black/95">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-playfair font-medium text-white mb-8 text-center">
-              Nekrolog, klepsydra, e-nekrolog – co wybrać?
-            </h2>
-            <div className="prose prose-lg prose-invert max-w-none mb-12">
-              <p className="text-gray-300 leading-relaxed">
-                <strong className="text-white">Nekrolog</strong> to ogłoszenie o śmierci publikowane w prasie lub w
-                internecie. <strong className="text-white">Klepsydra</strong> to jego drukowana forma –
-                zawiadomienie wywieszane w Łodzi na klatkach schodowych, przy kościołach i przy bramach cmentarzy.
-                <strong className="text-white"> E-nekrolog</strong> to wersja elektroniczna, którą można udostępnić
-                rodzinie w całej Polsce.
+        <section className="mx-auto max-w-[65rem] border-t border-white/10 px-5 py-10 md:py-12">
+          <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+            <div>
+              <h2 className="mb-3 font-playfair text-2xl text-[#f5f2eb]">Chcesz zamieścić nekrolog?</h2>
+              <p className="mb-4 text-base leading-relaxed text-[#b8b6b0]">
+                Pomożemy przygotować ogłoszenie pogrzebowe i opublikować je za zgodą rodziny.
               </p>
-              <p className="text-gray-300 leading-relaxed">
-                Wszystkie trzy formy zawierają te same informacje: imię i nazwisko osoby zmarłej, daty życia oraz
-                datę, godzinę i miejsce ceremonii pogrzebowej wraz z nazwą cmentarza. Dlatego jeden przygotowany
-                tekst można wykorzystać w każdej z nich.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-              {[
-                { h: 'Klepsydra tradycyjna', items: ['Druk na kartce A4', 'Wywieszana w okolicy', 'Gotowa w kilka godzin'] },
-                { h: 'Nekrolog prasowy', items: ['Publikacja w gazecie', 'Szerszy zasięg', 'Redakcja treści po naszej stronie'] },
-                { h: 'E-nekrolog', items: ['Wersja online', 'Łatwe udostępnianie', 'Możliwość zdjęcia i wspomnienia'] },
-              ].map((col) => (
-                <Card key={col.h} className="bg-black/30 border border-white/10">
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-playfair font-medium text-white mb-4">{col.h}</h3>
-                    <ul className="space-y-3">
-                      {col.items.map((item) => (
-                        <li key={item} className="flex items-start gap-3 text-gray-300">
-                          <Check className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            <div className="rounded-lg border border-primary/30 bg-primary/10 p-6 text-center">
-              <p className="text-lg text-white mb-2">
-                <strong>Przygotuj klepsydrę online za darmo</strong>
-              </p>
-              <p className="text-gray-300 mb-4">
-                Wpisz dane w przeglądarce, sprawdź podgląd A4 i wydrukuj – bez rejestracji.
-              </p>
-              <a
-                href={`${APP_URL}/generator`}
-                className="inline-flex items-center gap-2 bg-primary text-black px-8 py-4 rounded-md font-medium text-lg hover:bg-primary/90 transition"
-              >
-                Otwórz generator klepsydry
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 bg-gradient-to-b from-black/90 to-black/95">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-playfair font-medium text-white mb-8 text-center">
-              Nekrologi według cmentarza w Łodzi
-            </h2>
-            <p className="text-gray-300 text-center mb-8">
-              Klepsydry wywiesza się przy bramie i kancelarii właściwego cmentarza. Sprawdź adres, godziny
-              otwarcia kancelarii i kontakt dla każdego z łódzkich cmentarzy:
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {cemeteryLinks.map(([label, href]) => (
-                <Link key={href} href={href} className="block">
-                  <Card className="bg-black/30 border border-white/10 hover:border-primary/30 transition h-full">
-                    <CardContent className="p-4 flex items-center justify-between gap-3">
-                      <span className="text-white">{label}</span>
-                      <ArrowRight className="w-4 h-4 text-primary flex-shrink-0" />
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 bg-black/95">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-playfair font-medium text-white mb-8 text-center">
-              Najczęstsze pytania o nekrologi w Łodzi
-            </h2>
-            <div className="space-y-4">
-              {faqData.map((faq) => (
-                <Card key={faq.question} className="bg-black/30 border border-white/10">
-                  <CardContent className="p-6">
-                    <h3 className="text-lg font-medium text-white mb-2">{faq.question}</h3>
-                    <p className="text-gray-300 leading-relaxed">{faq.answer}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            <div className="mt-10 rounded-lg border border-white/10 bg-black/30 p-6 text-center">
-              <p className="text-gray-300 mb-4">
-                Potrzebujesz pomocy przy pożegnaniu bliskiej osoby w Łodzi? Zajmiemy się formalnościami,
-                klepsydrą i całą organizacją pogrzebu – bez kosztów z góry.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <a
-                  href="tel:+48602274661"
-                  className="inline-flex items-center justify-center gap-2 bg-primary text-black px-8 py-4 rounded-md font-medium text-lg hover:bg-primary/90 transition"
-                >
-                  <Phone className="w-5 h-5" />
-                  {BUSINESS_INFO.phone}
+              <div className="flex flex-col items-start gap-3">
+                <a href="tel:+48602274661" className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-[#d7ba78] hover:underline">
+                  <Phone className="h-4 w-4" aria-hidden /> 602 274 661
                 </a>
-                <Link
-                  href="/klepsydra-lodz"
-                  className="inline-flex items-center justify-center gap-2 border border-primary/30 bg-black/50 text-white px-8 py-4 rounded-md font-medium text-lg hover:bg-black/70 transition"
-                >
-                  Klepsydra Łódź
-                </Link>
+                <a href={`${APP_URL}/generator`} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/15 px-4 py-2 text-sm text-[#f5f2eb] hover:border-[#d7ba78]">
+                  Darmowy generator klepsydry <ArrowRight className="h-4 w-4" aria-hidden />
+                </a>
               </div>
             </div>
+            <div>
+              <h2 className="mb-3 font-playfair text-2xl text-[#f5f2eb]">Cmentarze w Łodzi</h2>
+              <p className="mb-4 text-base text-[#b8b6b0]">Adresy, informacje i kontakt do kancelarii cmentarnych.</p>
+              <ul className="divide-y divide-white/10">
+                {cemeteryLinks.map(([label, href]) => (
+                  <li key={href}>
+                    <Link href={href} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm text-[#e2ded6] hover:text-[#d7ba78]">
+                      {label}<ArrowRight className="h-4 w-4 shrink-0 text-[#d7ba78]" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section className="mx-auto max-w-[65rem] border-t border-white/10 px-5 py-10 md:py-12">
+          <h2 className="mb-5 font-playfair text-2xl text-[#f5f2eb] md:text-3xl">Pytania o nekrologi i klepsydry</h2>
+          <div className="divide-y divide-white/10">
+            {faqData.map((faq) => (
+              <details key={faq.question} className="group py-1">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-medium text-[#e2ded6] [&::-webkit-details-marker]:hidden">
+                  {faq.question}<ChevronDown className="h-4 w-4 shrink-0 text-[#d7ba78] transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <p className="max-w-3xl pb-4 text-base leading-relaxed text-[#b8b6b0]">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+          <Link href="/klepsydra-lodz" className="mt-5 inline-flex items-center gap-2 text-sm text-[#d7ba78] hover:underline">Więcej o klepsydrach <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+        </section>
+      </div>
     </>
   )
 }
