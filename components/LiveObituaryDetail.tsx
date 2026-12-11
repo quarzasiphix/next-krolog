@@ -100,5 +100,5 @@ export default function LiveObituaryDetail() {
     } catch { /* canceled share or unavailable clipboard */ }
   }
 
-  return <div data-obituary-slot="detail" onClick={onClick} dangerouslySetInnerHTML={{ __html: detail?.html ?? '' }} suppressHydrationWarning />
+  return <div data-obituary-slot="detail" className="relative bg-[#10100f]" onClick={onClick} dangerouslySetInnerHTML={{ __html: detail?.html ?? '' }} suppressHydrationWarning />
 }
