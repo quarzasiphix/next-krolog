@@ -2,7 +2,7 @@
 // Run: npm run test:functions
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { esc, injectPage, renderDetail, detailHead, pathFor, plDayDate, renderHub, renderNoticePrint } from '../../functions/_lib/obituaryHtml.ts'
+import { esc, injectPage, renderDetail, detailHead, pathFor, plDayDate, renderHub, renderNoticePrint, STYLE } from '../../functions/_lib/obituaryHtml.ts'
 import { toView, toListView, zonedDateTime, warsawOffset } from '../../functions/_lib/obituaryModel.ts'
 import { obituaryIcs, obituaryJson, obituaryJsonLd, obituaryMarkdown, mdText } from '../../functions/_lib/obituaryData.ts'
 import { matchCemetery, fold } from '../../functions/_lib/cemeteryMatch.ts'
@@ -646,6 +646,8 @@ test('obituary action cards link to a local notice viewer, not directly to the i
   assert.ok(html.includes('href="' + view.path + '.klepsydra"'))
   assert.ok(!html.includes('href="' + url + '"'))
   assert.ok(html.includes('data-print') && html.includes('data-share'))
+  // Printing the text obituary leaves the klepsydra out; it prints on its own page (.klepsydra).
+  assert.ok(html.includes('<section class="ob-kl-section"') && STYLE.includes('.ob-kl-section{display:none!important}'))
   assert.ok(renderNoticePrint(view).includes('@page{size:A4 landscape;'))
   assert.ok(renderNoticePrint(toView({ ...OB, klepsydra: { url, width: 840, height: 1188 } })).includes('@page{size:A4 portrait;'))
   assert.ok(renderNoticePrint(view).includes('object-fit:contain'))

@@ -123,7 +123,7 @@ export const STYLE = `<style>
 .ob-empty{border:1px dashed #4a463e;border-radius:6px;padding:1rem;color:var(--ob-muted)}
 .ob-pager{display:flex;justify-content:space-between;gap:1rem;margin-top:1.25rem}
 @media(max-width:720px){.ob-filters{grid-template-columns:1fr}.ob-head{flex-direction:column;align-items:flex-start}.ob-item a{padding:.85rem}}
-@media print{body{background:#fff!important;color:#000!important}body header:not(.ob-head),footer,nav,.ob-actions,.ob-detail-actions,.ob-back,.ob-related,.ob-stage-links,[data-phone-location="sticky_mobile_bar"],.ob-mapbox iframe{display:none!important}[data-obituary-slot]{background:#fff!important}.ob,.ob-hub{color:#000;--ob-muted:#333;--ob-line:#bbb}.ob-text{background:#fff;border:1px solid #bbb}.ob-stage h3{color:#000}}
+@media print{body{background:#fff!important;color:#000!important}body header:not(.ob-head),footer,nav,.ob-actions,.ob-detail-actions,.ob-back,.ob-related,.ob-stage-links,[data-phone-location="sticky_mobile_bar"],.ob-mapbox iframe,.ob-kl-section{display:none!important}[data-obituary-slot]{background:#fff!important}.ob,.ob-hub{color:#000;--ob-muted:#333;--ob-line:#bbb}.ob-text{background:#fff;border:1px solid #bbb}.ob-stage h3{color:#000}}
 </style>`
 
 // ─── Detail ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -220,7 +220,7 @@ export function renderDetail(v: ObituaryView): string {
     `<button type="button" class="ob-action-card" data-print data-ob-track="print">${actionIcon('print')}<span>Wydrukuj nekrolog</span></button>` +
     (v.klepsydraUrl ? `<a class="ob-action-card" href="${v.klepsydraImage ? v.path + '.klepsydra' : esc(v.klepsydraUrl)}" target="_blank" rel="noopener" data-ob-track="klepsydra">${actionIcon('notice')}<span>Klepsydra</span></a>` : '') +
     `</div></section>` +
-    (v.klepsydraImage ? `<section aria-labelledby="ob-kl-title"><h2 id="ob-kl-title">Klepsydra</h2><figure class="ob-kl">` +
+    (v.klepsydraImage ? `<section class="ob-kl-section" aria-labelledby="ob-kl-title"><h2 id="ob-kl-title">Klepsydra</h2><figure class="ob-kl">` +
       `<a href="${v.path}.klepsydra" target="_blank" rel="noopener" data-ob-track="klepsydra">` +
       `<img src="${esc(v.klepsydraImage.url)}" alt="Klepsydra: ${esc(v.name)}" loading="lazy" decoding="async"${v.klepsydraImage.width && v.klepsydraImage.height ? ` width="${v.klepsydraImage.width}" height="${v.klepsydraImage.height}"` : ''}></a>` +
       `<figcaption>Klepsydra przygotowana przez zakład pogrzebowy. <a class="ob-back" href="${v.path}.klepsydra" target="_blank" rel="noopener" data-ob-track="klepsydra">Otwórz i wydrukuj klepsydrę</a></figcaption></figure></section>` : '') +
