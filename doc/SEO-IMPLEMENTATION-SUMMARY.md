@@ -52,7 +52,7 @@ January 5, 2026
 
 #### Fixed (Homepage only - `app/page.tsx`)
 - **Opening hours** separated:
-  - Office hours: Mon-Fri 8:00-16:00, Sat 9:00-13:00
+  - Office hours: Mon-Fri 8:00-16:00, public holidays 8:00-16:00 (no Saturday hours)
   - Emergency line: 24/7 via separate ContactPoint
 - **ContactPoint** structure:
   - `customer service` (office hours)

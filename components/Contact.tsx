@@ -152,7 +152,7 @@ const Contact = ({ headingAs = 'h2' }: { headingAs?: 'h1' | 'h2' }) => {
 
           <ContactCard icon={<Clock className="w-6 h-6 text-primary" />} title="Godziny otwarcia" delay={60}>
             <p className="mb-2">Pon-Pt: 8:00-16:00</p>
-            <p className="mb-3">Sobota: 9:00-13:00</p>
+            <p className="mb-3">Święta: 8:00-16:00</p>
             <p className="text-gray-500">Telefon: całodobowo</p>
           </ContactCard>
         </div>

@@ -28,7 +28,7 @@ export default function Footer() {
             <Link href="/" className="font-playfair text-2xl font-bold"><span className="text-primary">Nekrolog</span> Łódź</Link>
             <p className="mt-2 text-sm text-gray-300">Rodzinny zakład pogrzebowy od {BUSINESS_INFO.foundedYear} roku.</p>
             <a href={BUSINESS_INFO.mapUrl} target="_blank" rel="noopener noreferrer" className={linkClass + ' mt-2'}><MapPin className="mr-1 inline h-4 w-4 text-primary" aria-hidden /> Legionów 48, 90-702 Łódź</a>
-            <p className="text-sm text-gray-400">Biuro: pon.–pt. 8:00–16:00, sob. 9:00–13:00</p>
+            <p className="text-sm text-gray-400">Biuro: pon.–pt. i święta 8:00–16:00</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-8">
             <div>

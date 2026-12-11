@@ -328,7 +328,7 @@ export default function KlepsydraLodzPage() {
                     <Clock className="w-8 h-8 text-primary mb-3" />
                     <p className="text-sm text-gray-400 mb-1">Godziny biura</p>
                     <p className="text-white">Pn–Pt: 8:00–16:00</p>
-                    <p className="text-white">Sob: 9:00–13:00</p>
+                    <p className="text-white">Święta: 8:00–16:00</p>
                   </div>
                   <div className="flex flex-col items-center text-center">
                     <MapPin className="w-8 h-8 text-primary mb-3" />

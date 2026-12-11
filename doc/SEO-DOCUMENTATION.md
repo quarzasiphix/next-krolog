@@ -116,7 +116,7 @@ export const metadata: Metadata = {
   "name": "Nekrolog Łódź - Usługi Pogrzebowe Jolanta Kostowska",
   "telephone": "+48602274661",
   "address": { ... },
-  "openingHours": "Mo-Fr 08:00-16:00, Sa 09:00-13:00"
+  "openingHours": "Mo-Fr 08:00-16:00 (także w święta)"
 }
 ```
 
@@ -363,7 +363,7 @@ Template: "%s | Zakład Pogrzebowy Łódź"
 **Solution**: Remove from root layout, keep only on homepage (more detailed)
 
 #### Problem 2: Opening Hours Mismatch
-- Root layout: "Mo-Fr 08:00-16:00, Sa 09:00-13:00"
+- Root layout: "Mo-Fr 08:00-16:00" (office also open on public holidays, same hours; no Saturday hours)
 - Homepage: "00:00-23:59" (24/7)
 - Content claims: "Dostępni 24/7"
 
