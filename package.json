@@ -8,7 +8,8 @@
     "preview": "npm run build && wrangler pages dev",
     "deploy": "npm run build && wrangler pages deploy",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:functions": "node --import ./tests/functions/resolve-ts.mjs --test tests/functions/obituaries.test.mts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

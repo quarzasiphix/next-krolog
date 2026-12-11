@@ -135,6 +135,10 @@ export default function NekrologiLodzPage() {
         </div>
       </section>
 
+      {/* Live list from KsięgaI, filled by functions/nekrologi-lodz/index.ts. Empty in the static build;
+          dangerouslySetInnerHTML keeps React from replacing the server-inserted list during hydration. */}
+      <div data-obituary-slot="hub" className="bg-black/95" dangerouslySetInnerHTML={{ __html: '' }} suppressHydrationWarning />
+
       <section className="py-16 bg-black/95">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">

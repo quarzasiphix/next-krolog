@@ -1,6 +1,7 @@
 # Obituaries from KsięgaI: integration plan
 Created: 2026-12-10
-Status: **plan, not built.** The KsięgaI API does not exist yet.
+Status: **O1 built on branch `feat/ksiegai-obituaries` (2026-12-11), not deployed.** The KsięgaI API is built
+locally too and not deployed. See §8 for what was built and how it differs from this plan.
 
 The full architecture lives in the KsięgaI repository, in `docs/plans/obituary-platform/` (README, 01–09, ADR-062–068).
 This file covers the parts that concern this website.
@@ -99,3 +100,40 @@ Pages project are in the same account.
 5. Check `_redirects` for conflicts with the new paths (`node scripts/check-redirects.mjs`).
 6. Do an end-to-end check with a fictitious obituary on a paused KsięgaI channel, then a real one only with the
    owner's approval.
+
+## 8. Built in O1 (2026-12-11, branch `feat/ksiegai-obituaries`, not deployed)
+
+| File | Does |
+|---|---|
+| `functions/_lib/obituaryApi.ts` | API client: 5 s timeout; result `ok` / `gone` (410) / `missing` (404) / `error`. An outage is never treated as "not found". |
+| `functions/_lib/obituaryHtml.ts` | escaped templates (detail, hub lists, search, 410, 503), head tags, JSON-LD (`WebPage` + `BreadcrumbList`), `injectPage()` |
+| `functions/_lib/edgeCache.ts` | Cache API: fresh copy 60 s, "last good" copy 24 h used only during an outage. A 410 deletes both copies. |
+| `functions/_lib/headers.ts` | security headers (`_headers` does not apply to Functions); `noindex` on `*.pages.dev` |
+| `functions/nekrologi-lodz/[slug].ts` | 200 into the `/nekrologi-szablon` shell; 410 page with no personal data; 404; 503 + `Retry-After` (or the last good copy); uppercase redirects to lowercase |
+| `functions/nekrologi-lodz/index.ts` | the static guide page with the live lists put into its `hub` slot; `?q=` search (noindex); other query strings redirect to the plain URL |
+| `functions/sitemap-nekrologi.xml.ts` | the static sitemap plus published, indexable obituaries; unchanged during an outage |
+| `app/nekrologi-szablon/page.tsx` | the shell for one obituary: noindex, skipped by the `.md` export |
+| `public/_routes.json` | Functions run only for `/nekrologi-lodz`, `/nekrologi-lodz/*` and `/sitemap-nekrologi.xml` |
+| `tests/functions/obituaries.test.mts` | `npm run test:functions`: fictional data, mocked API and ASSETS (12 tests) |
+
+Differences from §2:
+- The static `app/nekrologi-lodz/page.tsx` and the sitemap route **stay**. The Functions wrap them: the hub gets a
+  `data-obituary-slot="hub"` element, and the sitemap Function adds entries to the built XML. If the API is down or
+  the channel is not set up yet, the page and the sitemap stay as they are today.
+- Slots use `dangerouslySetInnerHTML={{ __html: '' }}` so React hydration keeps the inserted HTML. `Breadcrumb`
+  renders nothing on `/nekrologi-lodz/*` and `/nekrologi-szablon`, because the shell is built at one path and
+  served at another. The obituary HTML has its own breadcrumbs.
+- PostHog `before_send` reports obituary URLs as `/nekrologi-lodz/:slug`.
+- Not built yet: the archive months, `/n/<id>`, the `.md` / `.json` companions, ETag revalidation towards the API,
+  cache purge from KsięgaI (OD-14), and photos (O2).
+
+Configuration (Pages environment variables, both optional):
+- `OBITUARY_API_BASE`, default `https://api.ksiegai.pl/v1/public/obituaries`
+- `OBITUARY_SITE_KEY`, default `nekrolog-lodz`
+
+Before the first deploy:
+1. The KsięgaI migration, edge functions and gateway are live.
+2. The funeral home connects this site in KsięgaI: site key `nekrolog-lodz`, address `https://nekrolog-lodz.com`,
+   path `/nekrologi-lodz/{slug}`.
+3. Until a channel exists, the API answers 404 and the site looks as it does today.
+

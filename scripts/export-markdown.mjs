@@ -18,7 +18,8 @@ const BUSINESS_FOOTER =
   'Nekrolog Łódź – rodzinny zakład pogrzebowy Jolanty Kostowskiej, ul. Legionów 48, 90-702 Łódź. ' +
   'Telefon całodobowy: +48 602 274 661.'
 
-const SKIP_FILES = new Set(['404.html', '500.html', '_not-found.html'])
+// nekrologi-szablon: obituary shell, filled per request by functions/ (docs/KSIEGAI-OBITUARIES.md)
+const SKIP_FILES = new Set(['404.html', '500.html', '_not-found.html', 'nekrologi-szablon.html'])
 const DROP_ELEMENTS = ['script', 'style', 'noscript', 'template', 'svg', 'nav', 'iframe', 'form', 'button', 'video', 'picture']
 const BLOCK = new Set([
   'p', 'div', 'section', 'article', 'header', 'footer', 'aside', 'ul', 'ol', 'table', 'thead', 'tbody',

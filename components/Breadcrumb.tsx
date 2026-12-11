@@ -12,7 +12,9 @@ const Breadcrumb = ({ pathname }: { pathname?: string } = {}) => {
 
   const currentPath = pathname || pathnameFromRouter || '/'
 
-  if (hide || currentPath === '/') {
+  // Obituary pages (/nekrologi-lodz/<slug>) are served from the /nekrologi-szablon shell and carry their own
+  // breadcrumbs: render nothing on both paths so server HTML and hydration agree (functions/nekrologi-lodz).
+  if (hide || currentPath === '/' || currentPath.startsWith('/nekrologi-lodz/') || currentPath.startsWith('/nekrologi-szablon')) {
     return null
   }
 

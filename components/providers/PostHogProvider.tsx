@@ -15,6 +15,16 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
           api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://app.posthog.com',
           capture_pageview: false,
           capture_performance: true,
+          // Obituary URLs contain the deceased's name: report them as /nekrologi-lodz/:slug (docs/KSIEGAI-OBITUARIES.md §6).
+          before_send: (event) => {
+            if (!event) return event
+            const mask = (v: unknown) =>
+              typeof v === 'string' ? v.replace(/(\/nekrologi-lodz\/)[^/?#]+/g, '$1:slug') : v
+            for (const k of ['$current_url', '$pathname', '$referrer', '$initial_current_url', '$initial_pathname']) {
+              if (event.properties && k in event.properties) event.properties[k] = mask(event.properties[k])
+            }
+            return event
+          },
         })
         posthogInstance = posthog
       }
