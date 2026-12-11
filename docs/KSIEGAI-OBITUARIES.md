@@ -1,7 +1,7 @@
 # Obituaries from KsięgaI: integration plan
 Created: 2026-12-10
-Status: **O1 built on branch `feat/ksiegai-obituaries` (2026-12-11), not deployed.** The KsięgaI API is built
-locally too and not deployed. See §8 for what was built and how it differs from this plan.
+Status: **O1 deployed 2026-12-11** (this site `a7b3352`, KsięgaI API live). No channel connected yet, so the
+pages look as before until the funeral home connects this site in KsięgaI. See §8 for what was built and how it differs from this plan.
 
 The full architecture lives in the KsięgaI repository, in `docs/plans/obituary-platform/` (README, 01–09, ADR-062–068).
 This file covers the parts that concern this website.
@@ -101,7 +101,7 @@ Pages project are in the same account.
 6. Do an end-to-end check with a fictitious obituary on a paused KsięgaI channel, then a real one only with the
    owner's approval.
 
-## 8. Built in O1 (2026-12-11, branch `feat/ksiegai-obituaries`, not deployed)
+## 8. Built in O1 (deployed 2026-12-11)
 
 | File | Does |
 |---|---|
