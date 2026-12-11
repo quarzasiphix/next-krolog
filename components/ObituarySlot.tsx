@@ -64,7 +64,14 @@ export default function ObituarySlot({ name, className }: { name: SlotName; clas
   const posthog = usePostHog()
 
   useEffect(() => {
-    if (head) restoreHead(head)
+    if (!head) return
+    restoreHead(head)
+    // Next applies the shell's metadata after hydration (title "Nekrolog | Nekrolog Łódź"), later than this
+    // effect. Keep the server's values while the page is open. restoreHead only writes what differs, so its own
+    // writes settle after one pass.
+    const observer = new MutationObserver(() => restoreHead(head))
+    observer.observe(document.head, { subtree: true, childList: true, characterData: true, attributes: true })
+    return () => observer.disconnect()
   }, [head])
 
   useEffect(() => {
