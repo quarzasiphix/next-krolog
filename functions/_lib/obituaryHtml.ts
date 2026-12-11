@@ -146,7 +146,35 @@ function whenHtml(s: Stage): string {
   return `<p class="ob-when">${s.start ? `<time datetime="${esc(s.start)}">${esc(label)}</time>` : esc(label)}${s.status !== 'scheduled' ? `<span class="ob-badge">${esc(STATUS_LABEL[s.status])}</span>` : ''}</p>`
 }
 
-/** Embedded OpenStreetMap (no key, no cookies), loaded only when scrolled to, with directions and the cemetery page. */
+// The OSM export iframe does not expose gesture settings. A sandboxed Leaflet map
+// keeps the same tiles and marker but lets touch users scroll past with one finger.
+// srcdoc also works when ObituarySlot restores its server HTML on the client.
+function cooperativeMapDocument(lat: number, lng: number, approximate: boolean): string {
+  const center = JSON.stringify([lat, lng])
+  const fullMap = `https://www.openstreetmap.org/?mlat=${lat}&amp;mlon=${lng}#map=${approximate ? 15 : 17}/${lat}/${lng}`
+  return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.css">
+<style>html,body,#map{height:100%;margin:0}body{background:#e9e5dc;font:16px system-ui,sans-serif}#map{display:grid;place-items:center}#map.leaflet-container{display:block}.map-fallback{color:#222;text-align:center;padding:1rem}</style></head>
+<body><div id="map"><a class="map-fallback" href="${fullMap}" target="_blank" rel="noopener">Otwórz mapę w OpenStreetMap</a></div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.js"></script>
+<script>
+(function(){
+  var node=document.getElementById('map');
+  var touch=window.matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints>0;
+  if(!window.L) return;
+  var center=${center};
+  var map=L.map(node,{center:center,zoom:${approximate ? 15 : 17},gestureHandling:touch,gestureHandlingOptions:{text:{touch:'Użyj dwóch palców, aby przesunąć mapę',scroll:'Użyj Ctrl i przewijania, aby powiększyć mapę',scrollMac:'Użyj ⌘ i przewijania, aby powiększyć mapę'}}});
+  if(touch && !map.gestureHandling){map.remove();return;}
+  node.querySelector('.map-fallback').remove();
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);
+  L.marker(center).addTo(map);
+})();
+</script></body></html>`
+}
+
+/** Embedded OpenStreetMap tiles, lazy-loaded, with directions and the cemetery page. */
 export function mapHtml(s: Stage): string {
   const g = s.geo
   if (!g) return ''
@@ -155,7 +183,7 @@ export function mapHtml(s: Stage): string {
   const bbox = [g.lng - dLng, g.lat - dLat, g.lng + dLng, g.lat + dLat].map((n) => n.toFixed(5)).join(',')
   const src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&amp;layer=mapnik&amp;marker=${g.lat.toFixed(5)},${g.lng.toFixed(5)}`
   const destination = g.approximate ? encodeURIComponent([g.name, g.address].filter(Boolean).join(', ')) : `${g.lat},${g.lng}`
-  return `<figure class="ob-mapbox"><iframe src="${src}" title="Mapa: ${esc(g.name)}" loading="lazy" referrerpolicy="no-referrer"></iframe>` +
+  return `<figure class="ob-mapbox"><iframe src="${src}" srcdoc="${esc(cooperativeMapDocument(g.lat, g.lng, g.approximate))}" title="Mapa: ${esc(g.name)}" loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin"></iframe>` +
     `<figcaption><strong>${esc(s.cemetery?.name ?? g.name)}</strong>${g.address ? `<span>${esc(g.address)}</span>` : ''}` +
     (g.approximate ? '<span>Położenie na mapie jest przybliżone.</span>' : '') +
     `<span class="ob-stage-links"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${destination}" target="_blank" rel="noopener" data-ob-track="directions">Wyznacz trasę</a>` +
