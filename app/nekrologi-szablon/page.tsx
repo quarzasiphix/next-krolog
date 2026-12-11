@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import LiveObituaryDetail from '@/components/LiveObituaryDetail'
 
 // Shell for one obituary. functions/nekrologi-lodz/[slug].ts serves this page at /nekrologi-lodz/<slug> with the
 // obituary from KsięgaI put into the slot, and replaces the title, description, robots and canonical tags.
@@ -11,6 +12,6 @@ export const metadata: Metadata = {
 
 export default function NekrologSzablonPage() {
   return (
-    <div data-obituary-slot="detail" dangerouslySetInnerHTML={{ __html: '' }} suppressHydrationWarning />
+    <LiveObituaryDetail />
   )
 }
