@@ -58,6 +58,9 @@ const FALLBACK = '<div class="mx-auto max-w-[60rem] px-5 py-6 text-[#c9c5bc]"><p
 
 export default function ObituarySlot({ name, className }: { name: SlotName; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
+  const printFrame = useRef<HTMLIFrameElement | null>(null)
+  const printing = useRef(false)
+  useEffect(() => () => { printFrame.current?.remove() }, [])
   const [html, setHtml] = useState<string>(() => serverHtml(name))
   // Read during the first render, before React touches the DOM. Only the detail shell's head is rewritten.
   const [head] = useState<Head | null>(() => (name === 'detail' && serverHtml(name) ? serverHead() : null))
@@ -106,10 +109,88 @@ export default function ObituarySlot({ name, className }: { name: SlotName; clas
     })
   }, [html, posthog])
 
+  // Print the published SVG/image in its own document, never the raw SVG URL or the
+  // obituary page. A small safety margin prevents fractional page overflow in Chromium.
+  async function printKlepsydra(link: HTMLAnchorElement) {
+    if (printing.current) return
+    const status = ref.current?.querySelector<HTMLElement>('[data-klepsydra-print-status]')
+    const image = ref.current?.querySelector<HTMLImageElement>('.ob-kl img')
+    if (!image) return
+    printing.current = true
+    link.setAttribute('aria-busy', 'true')
+    if (status) {
+      status.hidden = false
+      status.textContent = 'Przygotowywanie klepsydry do druku…'
+    }
+    printFrame.current?.remove()
+    const frame = document.createElement('iframe')
+    frame.title = 'Wydruk klepsydry'
+    frame.setAttribute('aria-hidden', 'true')
+    frame.tabIndex = -1
+    Object.assign(frame.style, {
+      position: 'fixed', left: '-10000px', top: '0',
+      width: '297mm', height: '210mm', border: '0',
+    })
+    document.body.appendChild(frame)
+    printFrame.current = frame
+    const clean = () => {
+      frame.remove()
+      if (printFrame.current === frame) printFrame.current = null
+    }
+    try {
+      const doc = frame.contentDocument
+      const win = frame.contentWindow
+      if (!doc || !win) throw new Error('Print document unavailable')
+      doc.title = image.alt || 'Klepsydra'
+      const style = doc.createElement('style')
+      style.textContent = `
+        @page { size: A4 landscape; margin: 10mm; }
+        html, body { margin: 0; padding: 0; background: white; }
+        img { display: block; width: 100%; max-width: 275mm; height: 187mm;
+          margin: 0 auto; object-fit: contain; break-inside: avoid;
+          page-break-inside: avoid; }
+      `
+      doc.head.appendChild(style)
+      const printImage = doc.createElement('img')
+      printImage.alt = image.alt
+      // The image URL is already validated and escaped by the obituary renderer.
+      const loaded = new Promise<void>((resolve, reject) => {
+        printImage.onload = () => resolve()
+        printImage.onerror = () => reject(new Error('Print image unavailable'))
+      })
+      printImage.src = image.currentSrc || image.src
+      doc.body.appendChild(printImage)
+      await loaded
+      if (typeof printImage.decode === 'function') await printImage.decode()
+      if (printFrame.current !== frame) return
+      if (status) { status.hidden = true; status.textContent = '' }
+      // Keep the frame alive until afterprint; removing it immediately can blank
+      // the preview in browsers whose print dialog is non-blocking.
+      win.addEventListener('afterprint', clean, { once: true })
+      win.focus()
+      win.print()
+    } catch {
+      clean()
+      if (status) {
+        status.hidden = false
+        status.textContent = 'Nie udało się przygotować klepsydry. Spróbuj ponownie.'
+      }
+    } finally {
+      printing.current = false
+      link.removeAttribute('aria-busy')
+    }
+  }
+
   async function onClick(event: MouseEvent<HTMLDivElement>) {
     const target = event.target instanceof Element ? event.target : null
     const tracked = target?.closest<HTMLElement>('[data-ob-track]')
     if (tracked && posthog) posthog.capture('obituary_action', { action: tracked.dataset.obTrack, page: name })
+    const noticePrint = target?.closest<HTMLAnchorElement>('[data-print-klepsydra]')
+    if (noticePrint) {
+      event.preventDefault()
+      await printKlepsydra(noticePrint)
+      return
+    }
     if (target?.closest('[data-print]')) {
       window.print()
       return
