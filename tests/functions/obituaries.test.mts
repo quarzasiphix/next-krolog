@@ -240,3 +240,29 @@ test('detail live refresh returns the same markup and removes withdrawn or missi
     }
   }
 })
+
+test('memorial design separates time, ceremony and burial and gives each place its own map link', () => {
+  const html = renderDetail({
+    ...OB,
+    ceremony: { ...OB.ceremony, time: '11:00:00', location_address: 'ul. Testowa 1' },
+    burial: { ...OB.burial, cemetery_address: 'ul. Fikcyjna 2' },
+  })
+  assert.ok(html.includes('Informacje o pogrzebie'))
+  assert.ok(html.includes('Miejsce ceremonii'))
+  assert.ok(html.includes('Data pogrzebu'))
+  assert.ok(html.includes('<strong>11:00</strong>'))
+  assert.equal((html.match(/google\.com\/maps\/search/g) ?? []).length, 2)
+  assert.ok(html.includes('data-share'))
+  assert.ok(html.includes('Udostępnij nekrolog'))
+})
+
+test('incomplete secular notices do not invent dates, symbols or locations', () => {
+  const html = renderDetail({
+    ...OB, presentation: { style: 'secular', symbol: null },
+    ceremony: { date: null, time: null, kind: null, location: null, location_address: null, start_location: null, extra: null },
+    burial: { cemetery: null, cemetery_address: null, city: null, kind: null },
+  })
+  assert.ok(html.includes('Nie podano jeszcze szczegółów uroczystości.'))
+  assert.ok(!html.includes('✝'))
+  assert.ok(!html.includes('google.com/maps/search'))
+})
