@@ -236,15 +236,15 @@ export function renderNoticePrint(v: ObituaryView): string {
   if (!img) return ''
   const portrait = !!(img.width && img.height && img.height > img.width)
   const orientation = portrait ? 'portrait' : 'landscape'
-  const width = portrait ? 190 : 277
-  const height = portrait ? 277 : 190
+  const width = portrait ? 210 : 297
+  const height = portrait ? 296 : 209
   return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Klepsydra – ${esc(v.name)}</title><style>
 *{box-sizing:border-box}body{margin:0;background:#171614;color:#f2efe8;font:16px/1.5 system-ui,sans-serif}
 main{max-width:1100px;margin:auto;padding:16px}.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .toolbar a,.toolbar button{font:inherit;color:inherit;padding:10px 16px;border:1px solid #777;border-radius:6px;background:transparent;cursor:pointer;text-decoration:none}.toolbar button{background:#dcc58f;color:#171410;font-weight:600}.toolbar button:disabled{opacity:.5;cursor:default}
 img{display:block;width:100%;height:auto;background:white}#error{color:#f2efe8}
-@page{size:A4 ${orientation};margin:10mm}
-@media print{html,body{background:white!important;margin:0!important;padding:0!important}main{max-width:none!important;margin:0!important;padding:0!important;width:${width}mm;height:${height}mm;display:flex;align-items:center;justify-content:center;break-inside:avoid}.toolbar,#error{display:none!important}img{width:100%;height:100%;max-width:${width}mm;max-height:${height}mm;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@page{size:A4 ${orientation};margin:0}
+@media print{html,body{background:white!important;margin:0!important;padding:0!important}main{max-width:none!important;margin:0!important;padding:10mm!important;width:${width}mm;height:${height}mm;display:flex;align-items:center;justify-content:center;break-inside:avoid}.toolbar,#error{display:none!important}img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body><main><div class="toolbar"><a href="${esc(v.path)}">← Wróć do nekrologu</a><button type="button" id="print" disabled>Drukuj klepsydrę</button></div><img id="notice" src="${esc(img.url)}" alt="Klepsydra: ${esc(v.name)}"><p id="error" hidden>Nie udało się wczytać klepsydry. Odśwież stronę.</p></main><script>
 const image=document.getElementById('notice'),button=document.getElementById('print'),error=document.getElementById('error');
 function ready(){button.disabled=!image.naturalWidth;error.hidden=!!image.naturalWidth}
