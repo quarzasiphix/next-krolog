@@ -8,7 +8,8 @@
     "/nekrologi-lodz.json",
     "/nekrologi-lodz/*",
     "/cmentarze-lodz/*",
-    "/sitemap-nekrologi.xml"
+    "/sitemap-nekrologi.xml",
+    "/nekrolog-media/*"
   ],
   "exclude": [
     "/cmentarze-lodz/urzad-stanu-cywilnego-lodz",

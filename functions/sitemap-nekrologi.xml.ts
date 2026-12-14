@@ -1,5 +1,6 @@
 // /sitemap-nekrologi.xml: the static entries built by Next plus the published, indexable obituaries from
 // KsięgaI. If the API is down or the channel is not set up, the static sitemap is returned unchanged.
+import { snapshotEnabled } from './_lib/obituaryProjection'
 import { sitemapObituaries, type ObituaryEnv } from './_lib/obituaryApi'
 import { esc, pathFor, SITE } from './_lib/obituaryHtml'
 
@@ -21,6 +22,7 @@ export const onRequestGet = async ({ request, env }: Ctx): Promise<Response> => 
   const asset = await env.ASSETS.fetch(request)
   const xml = await asset.text()
   const r = await sitemapObituaries(env)
+  if (snapshotEnabled(env) && r.kind === 'error') return new Response('Temporarily unavailable', { status: 503, headers: { 'cache-control': 'no-store', 'retry-after': '120' } })
   const body = r.kind === 'ok' ? withObituaries(xml, r.data) : xml
   return new Response(body, {
     status: asset.status,

@@ -4,6 +4,7 @@ import { listObituaries, type ObituaryEnv } from '../_lib/obituaryApi'
 import { injectPage, plainHead, renderArchive, renderUnavailable } from '../_lib/obituaryHtml'
 import { BASE_PATH, SITE, toListView } from '../_lib/obituaryModel'
 import { cachedFresh, remember } from '../_lib/edgeCache'
+import { snapshotEnabled } from '../_lib/obituaryProjection'
 import { htmlHeaders } from '../_lib/headers'
 import { shell } from '../_lib/shell'
 
@@ -21,7 +22,7 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
   if (url.search !== cleanSearch) return Response.redirect(`${url.origin}${BASE_PATH}/archiwum${cleanSearch}`, 301)
   if (page > MAX_PAGE) return new Response('Nie znaleziono', { status: 404, headers: htmlHeaders(request, { 'x-robots-tag': 'noindex' }) })
 
-  const fresh = await cachedFresh(request.url)
+  const fresh = snapshotEnabled(env) ? null : await cachedFresh(request.url)
   if (fresh) return fresh
 
   const r = await listObituaries(env, { sort: 'published_desc', limit: String(PER_PAGE), ...(page > 1 ? { cursor: String((page - 1) * PER_PAGE) } : {}) })
@@ -45,6 +46,6 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
     head: plainHead(title, 'Archiwum nekrologów z Łodzi i okolic: wszystkie opublikowane nekrologi i informacje o pogrzebach, od najnowszych.', canonical, items.length ? 'index, follow' : 'noindex, follow', prevNext),
   })
   const headers = htmlHeaders(request, { 'cache-control': 'public, max-age=60', ...(items.length ? {} : { 'x-robots-tag': 'noindex' }) })
-  ctx.waitUntil(remember(request.url, html, headers))
+  if (!snapshotEnabled(env)) ctx.waitUntil(remember(request.url, html, headers))
   return new Response(html, { status: 200, headers })
 }

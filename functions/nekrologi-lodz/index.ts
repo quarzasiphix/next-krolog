@@ -6,6 +6,7 @@ import { injectPage, renderHub } from '../_lib/obituaryHtml'
 import { hasFilters, loadHub, readFilters } from '../_lib/hub'
 import type { ObituaryEnv } from '../_lib/obituaryApi'
 import { cachedFresh, remember } from '../_lib/edgeCache'
+import { snapshotEnabled } from '../_lib/obituaryProjection'
 import { htmlHeaders } from '../_lib/headers'
 
 type Ctx = { request: Request; env: ObituaryEnv; waitUntil(p: Promise<unknown>): void }
@@ -17,7 +18,7 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
   const { filters, clean, valid } = readFilters(url)
   if (!valid) return Response.redirect(`${url.origin}/nekrologi-lodz${clean ? `?${clean}` : ''}`, 301)
 
-  const fresh = await cachedFresh(request.url)
+  const fresh = snapshotEnabled(env) ? null : await cachedFresh(request.url)
   if (fresh) return fresh
 
   const [assetRes, data] = await Promise.all([
@@ -31,6 +32,6 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
     'cache-control': data.unavailable ? 'no-store' : 'public, max-age=60',
     ...(filtered ? { 'x-robots-tag': 'noindex, follow' } : {}),
   })
-  if (assetRes.ok && !data.unavailable) ctx.waitUntil(remember(request.url, page, headers))
-  return new Response(page, { status: assetRes.ok ? 200 : 500, headers })
+  if (assetRes.ok && !data.unavailable) if (!snapshotEnabled(env)) ctx.waitUntil(remember(request.url, page, headers))
+  return new Response(page, { status: snapshotEnabled(env) && data.unavailable ? 503 : assetRes.ok ? 200 : 500, headers })
 }
