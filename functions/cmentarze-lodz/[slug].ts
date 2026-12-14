@@ -10,6 +10,7 @@ import { CEMETERY_SCHEMA, listItemJson } from '../_lib/obituaryData'
 import { cemeteryBySlug } from '../_lib/cemeteryMatch'
 import { SITE } from '../_lib/obituaryModel'
 import { cachedFresh, remember } from '../_lib/edgeCache'
+import { snapshotEnabled } from '../_lib/obituaryProjection'
 import { dataHeaders, htmlHeaders } from '../_lib/headers'
 import { cemeteries } from '../../lib/cemeteries'
 
@@ -48,7 +49,7 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
   }
 
   if (url.pathname !== ref.path) return ctx.next()
-  const fresh = await cachedFresh(request.url)
+  const fresh = snapshotEnabled(env) ? null : await cachedFresh(request.url)
   if (fresh) return fresh
   const [asset, data] = await Promise.all([ctx.next(), loadCemetery(env, slug)])
   if (!asset.ok || !data) return asset
@@ -56,6 +57,6 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
   const html = await asset.text()
   const page = section ? injectPage(html, { slot: 'cemetery', html: section }) : html
   const headers = htmlHeaders(request, { 'cache-control': 'public, max-age=60' })
-  ctx.waitUntil(remember(request.url, page, headers))
+  if (!snapshotEnabled(env)) ctx.waitUntil(remember(request.url, page, headers))
   return new Response(page, { status: 200, headers })
 }

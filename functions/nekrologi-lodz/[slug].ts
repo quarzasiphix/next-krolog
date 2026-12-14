@@ -8,6 +8,7 @@ import { detailHead, injectPage, plainHead, renderDetail, renderGone, renderMiss
 import { obituaryIcs, obituaryJson, obituaryMarkdown } from '../_lib/obituaryData'
 import { BASE_PATH, SLUG_RE, toView } from '../_lib/obituaryModel'
 import { cachedFresh, cachedLastGood, forget, remember } from '../_lib/edgeCache'
+import { snapshotEnabled } from '../_lib/obituaryProjection'
 import { dataHeaders, htmlHeaders } from '../_lib/headers'
 import { shell } from '../_lib/shell'
 
@@ -43,7 +44,7 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
   if (rawSlug !== slug || url.search) return Response.redirect(`${url.origin}${canonicalPath}${suffix}`, 301)
 
   if (format === 'html') {
-    const fresh = await cachedFresh(request.url)
+    const fresh = snapshotEnabled(env) ? null : await cachedFresh(request.url)
     if (fresh) return fresh
   }
 
@@ -66,7 +67,7 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
     }
     const page = injectPage(await shell(env, request), { slot: 'detail', html: renderDetail(view), head: detailHead(view) })
     const headers = htmlHeaders(request, { 'cache-control': 'public, max-age=60', ...noindex })
-    ctx.waitUntil(remember(request.url, page, headers))
+    if (!snapshotEnabled(env)) ctx.waitUntil(remember(request.url, page, headers))
     return new Response(page, { status: 200, headers })
   }
 
@@ -85,7 +86,7 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
 
   // Outage: never "not found", never an empty page in place of a valid one.
   if (format !== 'html') return new Response(JSON.stringify({ error: 'unavailable' }), { status: 503, headers: dataHeaders(request, 'json', null, { 'cache-control': 'no-store', 'retry-after': '120' }) })
-  const good = await cachedLastGood(request.url)
+  const good = snapshotEnabled(env) ? null : await cachedLastGood(request.url)
   if (good) return new Response(good.body, { status: 200, headers: { ...Object.fromEntries(good.headers), 'cache-control': 'no-store', 'x-obituary-stale': '1' } })
   const page = injectPage(await shell(env, request), { slot: 'detail', html: renderUnavailable(), head: plainHead('Nekrolog chwilowo niedostępny', 'Nekrolog chwilowo niedostępny.', `${url.origin}${BASE_PATH}`, 'noindex, follow') })
   return new Response(page, { status: 503, headers: htmlHeaders(request, { 'cache-control': 'no-store', 'retry-after': '120', 'x-robots-tag': 'noindex' }) })

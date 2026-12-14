@@ -1,0 +1,21 @@
+{
+  "name": "nekrolog-projection-sync",
+  "main": "sync.mjs",
+  "compatibility_date": "2026-07-10",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": [
+      "*/2 * * * *"
+    ]
+  },
+  "r2_buckets": [
+    {
+      "binding": "OBITUARY_PROJECTION",
+      "bucket_name": "nekrolog-public-projection"
+    }
+  ]
+}

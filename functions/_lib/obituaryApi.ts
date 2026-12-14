@@ -2,8 +2,9 @@
 // Shared fixed list/sitemap cache complements the HTML edge cache. Detail/notice visibility remains live.
 import type { ListItem, PublicObituary } from './obituaryModel'
 import { dayInPoland } from './obituaryModel'
+import { snapshotEnabled, projectionDetail, projectionList, projectionSitemap, type ProjectionEnv } from './obituaryProjection'
 
-export interface ObituaryEnv {
+export interface ObituaryEnv extends ProjectionEnv {
   /** Default https://api.ksiegai.pl/v1/public/obituaries */
   OBITUARY_API_BASE?: string
   /** The channel's public key in KsięgaI. Default nekrolog-lodz. */
@@ -58,11 +59,13 @@ async function get<T>(url: string, fetcher: typeof fetch): Promise<ApiResult<T>>
 }
 
 export function getObituary(env: ObituaryEnv, slug: string, fetcher: typeof fetch = fetch) {
+  if (snapshotEnabled(env)) return projectionDetail(env, slug)
   return get<PublicObituary>(`${apiBase(env)}/${encodeURIComponent(siteKey(env))}/${encodeURIComponent(slug)}`, fetcher)
 }
 
 /** params: limit 1–50, cursor, sort published_desc | funeral_asc, funeral_from, funeral_to, q (≥ 2 chars, accents optional). */
 export function listObituaries(env: ObituaryEnv, params: Record<string, string>, fetcher: typeof fetch = fetch) {
+  if (snapshotEnabled(env)) return projectionList(env, params)
   const qs = new URLSearchParams({ site: siteKey(env), ...params })
   const url = `${apiBase(env)}?${qs}`
   const keys = Object.keys(params)
@@ -73,6 +76,7 @@ export function listObituaries(env: ObituaryEnv, params: Record<string, string>,
 }
 
 export function sitemapObituaries(env: ObituaryEnv, fetcher: typeof fetch = fetch) {
+  if (snapshotEnabled(env)) return projectionSitemap(env)
   return getCached<Array<{ slug: string; url: string; lastmod: string | null }>>(`${apiBase(env)}/${encodeURIComponent(siteKey(env))}/sitemap`, fetcher)
 }
 
