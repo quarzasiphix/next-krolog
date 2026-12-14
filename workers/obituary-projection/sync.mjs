@@ -48,7 +48,9 @@ export async function synchronize(bucket, fetcher = fetch, now = Date.now()) {
   let calls = 0
   async function request(url, accept) {
     check(++calls <= MAX_EXTERNAL, 'External request budget exceeded')
-    return fetcher(url, { headers: { accept, 'cache-control': 'no-cache' }, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(6000), cf: { cacheTtl: 0 } })
+    const response = await fetcher(url, { headers: { accept, 'cache-control': 'no-cache' }, redirect: 'manual', signal: AbortSignal.timeout(6000), cf: { cacheTtl: 0 } })
+    check(response.status < 300 || response.status >= 400, 'Unexpected source redirect')
+    return response
   }
   async function json(url) {
     const res = await request(url, 'application/json')
