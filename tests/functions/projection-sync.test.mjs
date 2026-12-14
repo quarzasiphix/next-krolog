@@ -41,7 +41,7 @@ test('first sync copies SVG once; unchanged sync does not call item or image; wi
 test('concurrent source changes never replace a complete snapshot',async()=>{
   const b=bucket(),u=upstream();await synchronize(b,u.fetch,1000)
   let n=0
-  const changed=async url=>url.includes('?')&&++n===2?response([],{next_cursor:null}):u.fetch(url)
+  const changed=async url=>url.includes('?')&&++n===2?response([],{next_cursor:null}):upstream({indexed:false}).fetch(url)
   await assert.rejects(synchronize(b,changed,2000))
   assert.equal(JSON.parse(b.map.get(path).data).checkedAt,1000)
 })
