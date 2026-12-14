@@ -31,6 +31,7 @@ test('first sync copies SVG once; unchanged sync does not call item or image; wi
   const a=await synchronize(b,u.fetch,1000);assert.equal(a.status,'ok');assert.equal(a.count,1)
   const snap=JSON.parse(b.map.get(path).data), key=snap.records[0].mediaKey
   assert.ok(b.map.has(key));assert.match(snap.records[0].detail.klepsydra.url,/^https:\/\/nekrolog-lodz\.com\/nekrolog-media\//)
+  const same=upstream();await synchronize(b,same.fetch,1500);assert.equal(same.calls.length,2)
   const unchanged=upstream({indexed:false});await synchronize(b,unchanged.fetch,2000)
   assert.equal(unchanged.calls.length,4);assert.equal(JSON.parse(b.map.get(path).data).records[0].detail.robots.index,false)
   const down=upstream({fail:true});await assert.rejects(synchronize(b,down.fetch,3000));assert.equal(JSON.parse(b.map.get(path).data).checkedAt,2000)
@@ -43,4 +44,12 @@ test('concurrent source changes never replace a complete snapshot',async()=>{
   const changed=async url=>url.includes('?')&&++n===2?response([],{next_cursor:null}):u.fetch(url)
   await assert.rejects(synchronize(b,changed,2000))
   assert.equal(JSON.parse(b.map.get(path).data).checkedAt,1000)
+})
+
+test('republishing after withdrawal recreates the private image rather than referencing deleted bytes',async()=>{
+  const b=bucket();await synchronize(b,upstream().fetch,1000)
+  const key=JSON.parse(b.map.get(path).data).records[0].mediaKey
+  await synchronize(b,upstream({items:[]}).fetch,2000);assert.ok(!b.map.has(key))
+  const republished=upstream();await synchronize(b,republished.fetch,3000)
+  assert.ok(b.map.has(key));assert.equal(JSON.parse(b.map.get(path).data).gone.length,0)
 })

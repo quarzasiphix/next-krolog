@@ -83,6 +83,13 @@ export async function synchronize(bucket, fetcher = fetch, now = Date.now()) {
   }
   const first = await scan()
   const scanCalls = calls
+  // Common case: the list and sitemap are identical to the last complete snapshot.
+  // Refresh only the verification timestamp; no detail, SVG or second scan.
+  if (old && old.active === first.active && same(old.records.map(r => r.item), first.items) && same(old.sitemap, first.sitemap)) {
+    const saved = await bucket.put(SNAPSHOT, JSON.stringify({ ...old, checkedAt: now }), { onlyIf: { etagMatches: oldObject.etag } })
+    return { status: saved ? 'ok' : 'concurrent_run', count: old.records.length, calls }
+  }
+  const staged = []
   const indexed = new Set(first.sitemap.map(i => i.slug))
   const previous = new Map((old?.records || []).map(r => [r.item.slug,r]))
   const records = []
@@ -91,10 +98,13 @@ export async function synchronize(bucket, fetcher = fetch, now = Date.now()) {
     const fingerprint = await hash(JSON.stringify(item))
     const prior = previous.get(item.slug)
     let record = prior?.fingerprint === fingerprint ? prior : null
+    if (record?.mediaKey && !(await bucket.head(record.mediaKey))) record = null
     if (!record) {
       const stageKey = SITE + '/staging/' + item.slug + '/' + fingerprint + '.json'
       record = await loadJSON(bucket, stageKey)
       if (record && (record.fingerprint !== fingerprint || record.item.slug !== item.slug)) record = null
+      if (record?.mediaKey && !(await bucket.head(record.mediaKey))) record = null
+      staged.push(stageKey)
       if (!record) {
         // Reserve enough external requests for a complete second scan and one detail + image.
         if (calls + scanCalls + 2 > MAX_EXTERNAL) return { status: 'backfill_pending', calls }
@@ -147,7 +157,10 @@ export async function synchronize(bucket, fetcher = fetch, now = Date.now()) {
   // All media remains private; removed/replaced files can no longer be fetched by the visitor route.
   const liveMedia = new Set(records.map(r => r.mediaKey).filter(Boolean))
   const retired = (old?.records || []).map(r => r.mediaKey).filter(k => k && !liveMedia.has(k))
-  if (retired.length) await bucket.delete(retired)
+  try {
+    if (retired.length) await bucket.delete(retired)
+    if (staged.length) await bucket.delete(staged)
+  } catch { console.warn('Obituary projection private cleanup failed') }
   return { status: 'ok', count: records.length, calls }
 }
 export default {
