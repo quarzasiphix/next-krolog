@@ -6,7 +6,8 @@ import { esc, injectPage, renderDetail, detailHead, pathFor, plDayDate, renderHu
 import { toView, toListView, zonedDateTime, warsawOffset } from '../../functions/_lib/obituaryModel.ts'
 import { obituaryIcs, obituaryJson, obituaryJsonLd, obituaryMarkdown, mdText } from '../../functions/_lib/obituaryData.ts'
 import { matchCemetery, fold } from '../../functions/_lib/cemeteryMatch.ts'
-import { readFilters } from '../../functions/_lib/hub.ts'
+import { readFilters, loadHome, loadHub, loadCemetery } from '../../functions/_lib/hub.ts'
+import { listObituaries, sitemapObituaries } from '../../functions/_lib/obituaryApi.ts'
 import { onRequestGet as detail } from '../../functions/nekrologi-lodz/[slug].ts'
 import { onRequestGet as hub } from '../../functions/nekrologi-lodz/index.ts'
 import { onRequestGet as archive } from '../../functions/nekrologi-lodz/archiwum.ts'
@@ -703,5 +704,47 @@ test('map route: real same-origin document, valid referrer and cooperative gestu
   assert.ok(html.includes("referrerPolicy:'strict-origin-when-cross-origin'"))
   for (const q of ['', 'lat=NaN&lng=19', 'lat=91&lng=19', 'lat=51&lng=181', 'lat=51&lng=%3Cscript%3E']) {
     assert.equal(onRequestGet({ request: new Request('https://nekrolog-lodz.com/nekrologi-lodz/_map?' + q) }).status, 400)
+  }
+})
+
+
+test('fixed lists share a bounded cache across home, directory and cemetery; search and errors are not cached', async () => {
+  const stored = new Map<string, Response>()
+  const previous = (globalThis as any).caches
+  ;(globalThis as any).caches = { default: {
+    match: async (key: Request) => stored.get(key.url)?.clone(),
+    put: async (key: Request, value: Response) => { stored.set(key.url, value.clone()) },
+  } }
+  try {
+    const s = setup({
+      'sort=funeral_asc': { status: 200, body: { data: [ITEM] } },
+      'sort=published_desc': { status: 200, body: { data: [ITEM, ITEM2] } },
+      '/sitemap': { status: 200, body: { data: [] } },
+    })
+    const now = new Date('2026-12-14T08:00:00Z')
+    await loadHome(s.env, now)
+    await loadHub(s.env, { q: null, dzien: null, cmentarz: null }, now)
+    await loadCemetery(s.env, 'doly', now)
+    assert.equal(s.calls.length, 2)
+    assert.equal(stored.size, 2)
+    assert.ok([...stored.values()].every((r) => r.headers.get('cache-control') === 'public, max-age=30'))
+    await sitemapObituaries(s.env)
+    await sitemapObituaries(s.env)
+    assert.equal(s.calls.length, 3)
+    const search = { sort: 'published_desc', limit: '50', q: 'Fikcyjny' }
+    await listObituaries(s.env, search)
+    await listObituaries(s.env, search)
+    assert.equal(s.calls.length, 5)
+    assert.equal(stored.size, 3)
+    stored.clear()
+    const failing = setup({ 'sort=published_desc': { status: 503 } })
+    const fixed = { sort: 'published_desc', limit: '50' }
+    assert.equal((await listObituaries(failing.env, fixed)).kind, 'error')
+    assert.equal((await listObituaries(failing.env, fixed)).kind, 'error')
+    assert.equal(failing.calls.length, 2)
+    assert.equal(stored.size, 0)
+  } finally {
+    if (previous === undefined) delete (globalThis as any).caches
+    else (globalThis as any).caches = previous
   }
 })

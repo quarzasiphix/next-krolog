@@ -57,15 +57,15 @@ export async function loadHub(env: ObituaryEnv, f: HubFilters, now = new Date())
     return { today, upcoming: [], latest: [], results, unavailable: false, missing: false }
   }
   const [up, latest] = await Promise.all([
-    listObituaries(env, { sort: 'funeral_asc', funeral_from: today, limit: '30' }),
-    listObituaries(env, { sort: 'published_desc', limit: '20' }),
+    listObituaries(env, { sort: 'funeral_asc', funeral_from: today, limit: '50' }),
+    listObituaries(env, { sort: 'published_desc', limit: '50' }),
   ])
   if (up.kind === 'missing' && latest.kind === 'missing') return { today, upcoming: [], latest: [], results: null, unavailable: false, missing: true }
   const unavailable = up.kind !== 'ok' || latest.kind !== 'ok'
   return {
     today,
-    upcoming: up.kind === 'ok' ? up.data.map(toListView) : [],
-    latest: latest.kind === 'ok' ? latest.data.map(toListView) : [],
+    upcoming: up.kind === 'ok' ? up.data.slice(0, 30).map(toListView) : [],
+    latest: latest.kind === 'ok' ? latest.data.slice(0, 20).map(toListView) : [],
     results: null,
     unavailable,
     missing: false,
@@ -90,14 +90,14 @@ export async function loadCemetery(env: ObituaryEnv, slug: string, now = new Dat
 export async function loadHome(env: ObituaryEnv, now = new Date()): Promise<HomeData & { missing: boolean }> {
   const clock = nowInPoland(now)
   const [up, latest] = await Promise.all([
-    listObituaries(env, { sort: 'funeral_asc', funeral_from: clock.date, limit: '30' }),
-    listObituaries(env, { sort: 'published_desc', limit: String(HOME_LATEST_LIMIT) }),
+    listObituaries(env, { sort: 'funeral_asc', funeral_from: clock.date, limit: '50' }),
+    listObituaries(env, { sort: 'published_desc', limit: '50' }),
   ])
   if (up.kind === 'missing' && latest.kind === 'missing') return { today: clock.date, upcoming: [], latest: [], unavailable: false, missing: true }
   return {
     today: clock.date,
-    upcoming: up.kind === 'ok' ? upcomingForHome(up.data.map(toListView), clock) : [],
-    latest: latest.kind === 'ok' ? latest.data.map(toListView) : [],
+    upcoming: up.kind === 'ok' ? upcomingForHome(up.data.slice(0, 30).map(toListView), clock) : [],
+    latest: latest.kind === 'ok' ? latest.data.slice(0, HOME_LATEST_LIMIT).map(toListView) : [],
     unavailable: up.kind !== 'ok' || latest.kind !== 'ok',
     missing: false,
   }
